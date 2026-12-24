@@ -490,8 +490,11 @@ Open Alfred, type `12px` and you'll see the value converted to em, rem and pt. I
 Given its less frequently used, time conversions require the use of the keyword **time**.
 
 ```sql
-# converts the timestamp to a regular date
+# converts the timestamp to a regular date, in seconds, milliseconds,
+# microseconds or nanoseconds (detected by the number of digits)
 - time 1577836800
+- time 1577836800123
+- time 1577836800.5
 
 # gives you the time from now plus 15 days
 - time +15 days

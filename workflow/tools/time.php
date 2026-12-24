@@ -20,7 +20,8 @@ class Time extends CalculateAnything implements CalculatorInterface
      */
     public function __construct($query)
     {
-        $this->query = (!empty($query) ? $query : 'now');
+        // "0" is the unix epoch, not an empty query
+        $this->query = ($query !== '' && $query !== null ? $query : 'now');
         if ($this->isTimestamp($this->query)) {
             $this->query = (int) $this->query;
         }
@@ -42,10 +43,8 @@ class Time extends CalculateAnything implements CalculatorInterface
      */
     public function shouldProcess(int $strlenght = 0)
     {
-        if ($strlenght >= 3) {
-            return true;
-        }
-        return false;
+        // a timestamp can be short: 0 is the unix epoch
+        return $strlenght >= 3 || is_numeric($this->query);
     }
 
 
@@ -145,6 +144,14 @@ class Time extends CalculateAnything implements CalculatorInterface
             'title' => $instance->getTimestamp(),
             'subtitle' => "Timestamp",
             'arg' => $instance->getTimestamp()
+        ];
+
+        // same milliseconds as the "v" date character, which truncates
+        $milliseconds = (string) ($instance->getTimestamp() * 1000 + (int) $instance->format('v'));
+        $items[] = [
+            'title' => $milliseconds,
+            'subtitle' => "Timestamp (ms)",
+            'arg' => $milliseconds
         ];
 
         return $items;
@@ -335,7 +342,7 @@ class Time extends CalculateAnything implements CalculatorInterface
 
         $time = $is_now ? 'now' : $this->normalizeClock($translated);
         try {
-            $date = is_int($time) ? Date::createFromTimestamp($time, $from) : new Date($time, $from);
+            $date = $this->fromTimestamp($time, $from) ?: new Date($time, $from);
         } catch (\Throwable $th) {
             return false;
         }
@@ -574,7 +581,10 @@ class Time extends CalculateAnything implements CalculatorInterface
 
         try {
             $tz = new DateTimeZone($this->timezone);
-            $d = is_int($time) ? Date::createFromTimestamp($time, $tz) : new Date($time, $tz);
+            $d = $this->fromTimestamp($time, $tz);
+            if (!$d) {
+                $d = new Date($time, $tz);
+            }
         } catch (\Throwable $th) {
             // Printing here would corrupt the JSON returned to Alfred
             $d = false;
@@ -624,6 +634,52 @@ class Time extends CalculateAnything implements CalculatorInterface
         if ($format == 'microseconds') {
             return (int) abs($time1->diffInMicroseconds($time2));
         }
+    }
+
+
+    /**
+     * Date from a timestamp
+     * the unit is detected from the number of digits: up to 11 are
+     * seconds, 12 to 14 milliseconds, 15 to 17 microseconds and 18 to 19
+     * nanoseconds. Seconds can have decimals: 1577836800.123
+     *
+     * @param mixed $value
+     * @param DateTimeZone $tz
+     * @return Date|false false when the value is not a timestamp
+     */
+    private function fromTimestamp($value, DateTimeZone $tz)
+    {
+        $value = trim((string) $value);
+        if (!preg_match('/^(-?)(\d{1,19})(?:\.(\d+))?$/', $value, $m)) {
+            return false;
+        }
+
+        [$sign, $digits] = [$m[1], $m[2]];
+        $fraction = isset($m[3]) ? $m[3] : '';
+        $length = strlen(ltrim($digits, '0'));
+
+        // decimals only make sense on seconds
+        if ($fraction !== '' && $length > 11) {
+            return false;
+        }
+
+        $shift = $length >= 18 ? 9 : ($length >= 15 ? 6 : ($length >= 12 ? 3 : 0));
+        if ($shift > 0) {
+            $fraction = substr($digits, -$shift);
+            $digits = substr($digits, 0, -$shift);
+        }
+
+        // split as strings so no precision is lost to floats
+        $micro = substr(str_pad($fraction, 6, '0'), 0, 6);
+        $date = Date::createFromFormat('U.u', ($digits === '' ? '0' : $digits) . '.' . $micro, 'UTC');
+        if (!$date) {
+            return false;
+        }
+        if ($sign === '-') {
+            $date = Date::createFromTimestampUTC(-1 * (float) ($digits . '.' . $micro));
+        }
+
+        return $date->setTimezone($tz);
     }
 
 
