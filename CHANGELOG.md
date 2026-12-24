@@ -1,5 +1,12 @@
 # Changelog
 
+### v4.1.1
+
+- Improved: With the Indian number format, typing a number from one lakh up (`1234567`) shows it in Indian and international grouping, lakh/crore and million/billion; numbers typed with Indian grouping (`12,34,567`) are always converted
+- Fixed: Numbers from 10^15 ignored the Indian grouping
+- Fixed: Conversions to a symbol that is both a currency and a cryptocurrency (`1 btc to pkr`) added an empty result
+- Improved: CI also runs on PHP 8.6 and fails on PHP warnings and deprecations
+
 ### v4.1.0
 
 New:

@@ -611,7 +611,14 @@ Convert between number bases, number scales and the Indian numbering system.
 - 3 billion to crore
 ```
 
-Results can be displayed with Indian digit grouping (12,34,567.89) by selecting it in the number output format option.
+Results can be displayed with Indian digit grouping (12,34,567.89) by selecting it in the number output format option. With that option, typing a number from one lakh up shows it in both systems, and a number typed with Indian grouping is always converted:
+
+```sql
+- 1234567     -> 12,34,567 | 1,234,567 | 12.34567 lakh | 1.234567 million
+- 12,34,567   -> 12,34,567 | 1,234,567 | ...
+```
+
+Simple math like `1000 * 2000` is answered by Alfred's own calculator, which uses its own number format.
 
 ## Languages
 
