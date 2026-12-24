@@ -192,7 +192,7 @@ class Vat extends CalculateAnything implements CalculatorInterface
                 'mods' => [
                     'cmd' => [
                         'valid' => true,
-                        'arg' => $this->cleanupNumber($value['value']),
+                        'arg' => $this->unformatNumber($value['value']),
                         'subtitle' => $this->lang['cmd'],
                     ]
                 ]

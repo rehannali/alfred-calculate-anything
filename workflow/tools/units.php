@@ -344,7 +344,7 @@ class Units extends CalculateAnything implements CalculatorInterface
             'mods' => [
                 'cmd' => [
                     'valid' => true,
-                    'arg' => $this->cleanupNumber($result['value']),
+                    'arg' => $this->unformatNumber($result['value']),
                     'subtitle' => $this->lang['cmd'],
                 ],
                 'alt' => [
@@ -363,7 +363,7 @@ class Units extends CalculateAnything implements CalculatorInterface
                 'mods' => [
                     'cmd' => [
                         'valid' => true,
-                        'arg' => $this->cleanupNumber($result['fraction']['value']),
+                        'arg' => $this->unformatNumber($result['fraction']['value']),
                         'subtitle' => $this->lang['cmd'],
                     ],
                     'alt' => [

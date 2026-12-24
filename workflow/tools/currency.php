@@ -354,12 +354,12 @@ class Currency extends CalculateAnything implements CalculatorInterface
                 'mods' => [
                     'cmd' => [
                         'valid' => true,
-                        'arg' => $this->cleanupNumber($total['value']),
+                        'arg' => $this->unformatNumber($total['value']),
                         'subtitle' => $this->lang['cmd'],
                     ],
                     'alt' => [
                         'valid' => true,
-                        'arg' => $this->cleanupNumber($single['value']),
+                        'arg' => $this->unformatNumber($single['value']),
                         'subtitle' => $this->lang['alt'],
                     ],
                 ]

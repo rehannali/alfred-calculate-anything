@@ -727,6 +727,37 @@ class CalculateAnything
     }
 
     /**
+     * Unformat number
+     * convert a number produced by formatNumber() back
+     * to plain digits, e.g. "1.100,55" becomes "1100.55"
+     * it follows the output format instead of the input
+     * decimal separator used by cleanupNumber()
+     *
+     * @param string|int|float $formatted
+     * @return string
+     */
+    public function unformatNumber($formatted)
+    {
+        if (!is_string($formatted)) {
+            return $formatted;
+        }
+
+        switch ($this->getSetting('number_output_format', 'comma_dot')) {
+            case 'dot_comma':
+                $formatted = str_replace(['.', ','], ['', '.'], $formatted);
+                break;
+            case 'space_comma':
+                $formatted = str_replace([' ', ','], ['', '.'], $formatted);
+                break;
+            default:
+                $formatted = str_replace(',', '', $formatted);
+                break;
+        }
+
+        return preg_replace('/[^0-9.\-]/', '', $formatted);
+    }
+
+    /**
      * Format number
      * handle number format for the multiple
      * converters and their specific rules
