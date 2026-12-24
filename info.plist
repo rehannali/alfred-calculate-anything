@@ -311,6 +311,19 @@
 				<false/>
 			</dict>
 		</array>
+		<key>ED9C3EE8-0B08-4E1B-A41B-678438D2CCC3</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>03F82D1C-9ACF-4789-91FD-9CCF291DEFFE</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
 	</dict>
 	<key>createdby</key>
 	<string>Biati Digital</string>
@@ -1346,6 +1359,57 @@ function run(argv) {
 			<key>version</key>
 			<integer>1</integer>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>0</integer>
+				<key>escaping</key>
+				<integer>0</integer>
+				<key>keyword</key>
+				<string>color</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>2</integer>
+				<key>runningsubtext</key>
+				<string>Converting...</string>
+				<key>script</key>
+				<string>$query = "{query}";
+$action = 'color';
+include_once "./process.php";</string>
+				<key>scriptargtype</key>
+				<integer>0</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Enter a color like #336699, rgb(51, 102, 153) or a CSS name</string>
+				<key>title</key>
+				<string>Convert color</string>
+				<key>type</key>
+				<integer>1</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>ED9C3EE8-0B08-4E1B-A41B-678438D2CCC3</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
 	</array>
 	<key>readme</key>
 	<string>**Calculate Anything** is a workflow for Alfred, that uses natural language and is able to calculate multiple things like currency, cryptocurrency, time, distance, data storage, units, vat, px, em, rem, percentage, color and more.
@@ -1694,6 +1758,13 @@ If you need help please do not hesitate to open an issue filling all the questio
 			<real>80</real>
 			<key>ypos</key>
 			<real>1340</real>
+		</dict>
+		<key>ED9C3EE8-0B08-4E1B-A41B-678438D2CCC3</key>
+		<dict>
+			<key>xpos</key>
+			<real>80</real>
+			<key>ypos</key>
+			<real>1900</real>
 		</dict>
 	</dict>
 	<key>userconfigurationconfig</key>

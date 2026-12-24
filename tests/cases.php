@@ -117,4 +117,19 @@ return [
     ['action' => 'time', 'query' => 'inicio de 2020', 'env' => ['language' => 'es_ES'], 'expect' => ['1 enero, 2020']],
     ['action' => 'time', 'query' => '+3 dagar', 'env' => ['language' => 'sv_SE'], 'match' => [1 => '/^3 dagar$/']],
     ['action' => 'time', 'query' => 'dagar till 31 december', 'env' => ['language' => 'sv_SE'], 'match' => ['/^\d+ dagar?$/']],
+
+    // Color
+    ['action' => 'color', 'query' => '#ff0000 rgb', 'expect' => ['rgb(255, 0, 0)']],
+    ['action' => 'color', 'query' => 'rgb(255, 0, 0) to hex', 'expect' => ['#ff0000']],
+    ['action' => 'color', 'query' => 'rgb(51,102,153) hex', 'expect' => ['#336699']],
+    ['action' => 'color', 'query' => 'rgba(255,0,0,0.5) hex', 'expect' => ['#ff000080']],
+    ['action' => 'color', 'query' => '#ff000080 rgb', 'expect' => ['rgba(255, 0, 0, 0.5)']],
+    ['action' => 'color', 'query' => 'hsl(120,100%,25%) hex', 'expect' => ['#008000']],
+    ['action' => 'color', 'query' => 'hsl(210 50% 40% / 50%) hex', 'expect' => ['#33669980']],
+    ['action' => 'color', 'query' => '336699 hsl', 'expect' => ['hsl(210, 50%, 40%)']],
+    ['action' => 'color', 'query' => 'rebeccapurple hex', 'expect' => ['#663399']],
+    ['action' => 'color', 'query' => '#336699 cmyk', 'expect' => ['cmyk(67%, 33%, 0%, 40%)']],
+    ['action' => 'color', 'query' => '#336699', 'expect' => ['#336699', 'rgb(51, 102, 153)', 'hsl(210, 50%, 40%)', 'hsv(210, 67%, 60%)', 'hwb(210, 20%, 40%)', 'cmyk(67%, 33%, 0%, 40%)', 'lab(42.01% -0.14 -32.85)']],
+    ['action' => 'color', 'query' => '#zzzzzz rgb', 'expect' => ['...']],
+    ['action' => 'color', 'query' => '#336699 a rgb', 'env' => ['language' => 'es_ES'], 'expect' => ['rgb(51, 102, 153)']],
 ];

@@ -424,5 +424,8 @@ return [
         'nosymbol_title' => 'La crypto moneda no está disponible, revisa la documentación.',
         'updating_rates' => 'Actualizando tasas de cambio...',
     ],
-    'color' => []
+    'color' => [
+        'notvalid_subtitle' => 'Ingresa un color como #336699, rgb(51, 102, 153) o un nombre CSS',
+        'format_subtitle' => '%s - presiona enter para copiarlo',
+    ],
 ];

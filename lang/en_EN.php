@@ -425,5 +425,8 @@ return [
         'nosymbol_title' => 'The crypto currency is not available, check the docs.',
         'updating_rates' => 'Updating rates...',
     ],
-    'color' => []
+    'color' => [
+        'notvalid_subtitle' => 'Enter a color like #336699, rgb(51, 102, 153) or a CSS name',
+        'format_subtitle' => '%s - action this item to copy it',
+    ],
 ];

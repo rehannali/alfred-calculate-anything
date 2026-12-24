@@ -308,5 +308,9 @@ return [
         'moms' => 'VAT',
 
         'stop_words' => ['av','i'],
-    ]
+    ],
+    'color' => [
+
+        'stop_words' => ['till', '=', 'i', 'som'],
+    ],
 ];

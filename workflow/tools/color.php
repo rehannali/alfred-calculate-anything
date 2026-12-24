@@ -41,69 +41,165 @@ class Color extends CalculateAnything implements CalculatorInterface
 
     /**
      * Process query
+     * "#336699 rgb" converts to one format,
+     * "#336699" shows the color in every format
      *
      * @return mixed
      */
     public function processQuery()
     {
-        if (!$this->shouldProcess(strlen($this->query))) {
+        $query = trim(preg_replace('/\s+/', ' ', $this->query));
+        if ($query === '') {
+            return $this->output([]);
+        }
+
+        // Remove the stop words: "#336699 to rgb"
+        $stop_words = $this->getStopWordsString($this->stop_words, ' %s ');
+        $query = trim(preg_replace('/' . $stop_words . '/i', ' ', ' ' . $query . ' '));
+        $query = preg_replace('!\s+!', ' ', $query);
+
+        // The target format is the last word when it is a known format
+        $target = '';
+        $parts = explode(' ', $query);
+        $last = strtolower(end($parts));
+        if (count($parts) > 1 && in_array($last, array_keys($this->formats()), true)) {
+            $target = $last;
+            array_pop($parts);
+        }
+
+        $color = $this->parseColor(implode(' ', $parts));
+        if (!$color) {
+            return $this->output([]);
+        }
+
+        $formats = $target ? [$target] : array_diff(array_keys($this->formats()), ['hsb']);
+        $values = [];
+        foreach ($formats as $format) {
+            $method = 'to' . strtoupper($this->formats()[$format]);
+            $value = $this->$method(['from' => $color['type'], 'to' => $format, 'value' => $color['rgb']]);
+            if (is_string($value) && $value !== '') {
+                $values[$format] = $value;
+            }
+        }
+
+        return $this->output($values);
+    }
+
+
+    /**
+     * Formats that can be used as target
+     * format => converter suffix
+     *
+     * @return array
+     */
+    private function formats()
+    {
+        return [
+            'hex' => 'hex',
+            'rgb' => 'rgb',
+            'hsl' => 'hsl',
+            'hsv' => 'hsv',
+            'hsb' => 'hsv',
+            'hwb' => 'hwb',
+            'cmyk' => 'cmyk',
+            'lab' => 'lab',
+        ];
+    }
+
+
+    /**
+     * Parse a color in any supported format
+     * returns the type and normalized rgb channels
+     *
+     * @param string $value
+     * @return array|false
+     */
+    private function parseColor($value)
+    {
+        $value = trim($value);
+        $named = $this->namedColors();
+        if (isset($named[strtolower($value)])) {
+            $value = $named[strtolower($value)];
+        }
+
+        // hex without the hash: ff0000
+        if (preg_match('/^([a-f0-9]{3}|[a-f0-9]{6}|[a-f0-9]{8})$/i', $value)) {
+            $value = '#' . $value;
+        }
+
+        // rgba() and hsla() use the same parsers
+        $value = preg_replace('/^(rgb|hsl)a\(/i', '$1(', $value);
+
+        $type = $this->getColorType(strtolower($value));
+        $method = 'from' . strtoupper($type);
+        if (!$type || !is_callable([$this, $method])) {
             return false;
         }
 
-        $stop_words = array_map(function ($a) {
-            return ' ' . $a;
-            }, $this->stop_words);
-
-        $query = $this->query;
-        $query = preg_replace('/\s+/', ' ', $query);
-        $query = str_replace($stop_words, '', $query);
-        $stop_words = $this->getStopWordsString($this->stop_words, ' %s ');
-        $query = preg_replace("/ ?" . $stop_words . "$/i", '', $query);
-        $query = preg_replace("/ ?" . $stop_words . " ?/i", ' ', $query);
-        $query = preg_replace('!\s+!', ' ', $query);
-        $parts = explode(' ', $query);
-        $last = array_pop($parts);
-        $parts = array(implode(' ', $parts), $last);
-        $clean = array_filter($parts);
-
-        if (count($clean) < 2) {
-            return $this->output([
-                'Enter a color space to convet to...'
-            ]);
+        $rgb = $this->$method($value);
+        if (!is_array($rgb) || !isset($rgb['red'], $rgb['green'], $rgb['blue'])) {
+            return false;
         }
-
-        $fromType = $this->getColorType($parts[0]);
-        $fromData = [];
-        $toType = trim($parts[1]);
-        $fromMethod = 'from' . strtoupper($fromType);
-        $toMethod = 'to' . strtoupper($toType);
-
-
-        // from and to are the same type
-        if ($fromType === $toType) {
-            return $this->output([$parts[0]]);
-        }
-
-        if(is_callable(array($this, $fromMethod))){
-            $fromData['from'] = $fromType;
-            $fromData['to'] = $toType;
-            $fromData['value'] = $this->$fromMethod($parts[0]);
-        }
-
-        // Convert To
-        if(is_callable(array($this, $toMethod))){
-            $value = [];
-            $processed = $this->$toMethod($fromData);
-            if (is_string($processed)) {
-                $value[] = $processed;
+        foreach (['red', 'green', 'blue'] as $channel) {
+            if (!is_numeric($rgb[$channel])) {
+                return false;
             }
-
-            return $this->output($value);
+            $rgb[$channel] = (int) max(0, min(255, round((float) $rgb[$channel])));
         }
 
-        return $this->output([
-            'There is no support for ' . $toType . ' color space yet.'
-        ]);
+        $alpha = isset($rgb['alpha']) && $rgb['alpha'] !== '' ? (float) $rgb['alpha'] : '';
+        $rgb['alpha'] = ($alpha === '' || $alpha >= 1) ? '' : max(0, $alpha);
+
+        return ['type' => $type, 'rgb' => $rgb];
+    }
+
+
+    /**
+     * CSS named colors
+     *
+     * @return array
+     */
+    private function namedColors()
+    {
+        return [
+            'aliceblue' => '#f0f8ff', 'antiquewhite' => '#faebd7', 'aqua' => '#00ffff', 'aquamarine' => '#7fffd4',
+            'azure' => '#f0ffff', 'beige' => '#f5f5dc', 'bisque' => '#ffe4c4', 'black' => '#000000',
+            'blanchedalmond' => '#ffebcd', 'blue' => '#0000ff', 'blueviolet' => '#8a2be2', 'brown' => '#a52a2a',
+            'burlywood' => '#deb887', 'cadetblue' => '#5f9ea0', 'chartreuse' => '#7fff00', 'chocolate' => '#d2691e',
+            'coral' => '#ff7f50', 'cornflowerblue' => '#6495ed', 'cornsilk' => '#fff8dc', 'crimson' => '#dc143c',
+            'cyan' => '#00ffff', 'darkblue' => '#00008b', 'darkcyan' => '#008b8b', 'darkgoldenrod' => '#b8860b',
+            'darkgray' => '#a9a9a9', 'darkgreen' => '#006400', 'darkgrey' => '#a9a9a9', 'darkkhaki' => '#bdb76b',
+            'darkmagenta' => '#8b008b', 'darkolivegreen' => '#556b2f', 'darkorange' => '#ff8c00', 'darkorchid' => '#9932cc',
+            'darkred' => '#8b0000', 'darksalmon' => '#e9967a', 'darkseagreen' => '#8fbc8f', 'darkslateblue' => '#483d8b',
+            'darkslategray' => '#2f4f4f', 'darkslategrey' => '#2f4f4f', 'darkturquoise' => '#00ced1', 'darkviolet' => '#9400d3',
+            'deeppink' => '#ff1493', 'deepskyblue' => '#00bfff', 'dimgray' => '#696969', 'dimgrey' => '#696969',
+            'dodgerblue' => '#1e90ff', 'firebrick' => '#b22222', 'floralwhite' => '#fffaf0', 'forestgreen' => '#228b22',
+            'fuchsia' => '#ff00ff', 'gainsboro' => '#dcdcdc', 'ghostwhite' => '#f8f8ff', 'gold' => '#ffd700',
+            'goldenrod' => '#daa520', 'gray' => '#808080', 'green' => '#008000', 'greenyellow' => '#adff2f',
+            'grey' => '#808080', 'honeydew' => '#f0fff0', 'hotpink' => '#ff69b4', 'indianred' => '#cd5c5c',
+            'indigo' => '#4b0082', 'ivory' => '#fffff0', 'khaki' => '#f0e68c', 'lavender' => '#e6e6fa',
+            'lavenderblush' => '#fff0f5', 'lawngreen' => '#7cfc00', 'lemonchiffon' => '#fffacd', 'lightblue' => '#add8e6',
+            'lightcoral' => '#f08080', 'lightcyan' => '#e0ffff', 'lightgoldenrodyellow' => '#fafad2', 'lightgray' => '#d3d3d3',
+            'lightgreen' => '#90ee90', 'lightgrey' => '#d3d3d3', 'lightpink' => '#ffb6c1', 'lightsalmon' => '#ffa07a',
+            'lightseagreen' => '#20b2aa', 'lightskyblue' => '#87cefa', 'lightslategray' => '#778899', 'lightslategrey' => '#778899',
+            'lightsteelblue' => '#b0c4de', 'lightyellow' => '#ffffe0', 'lime' => '#00ff00', 'limegreen' => '#32cd32',
+            'linen' => '#faf0e6', 'magenta' => '#ff00ff', 'maroon' => '#800000', 'mediumaquamarine' => '#66cdaa',
+            'mediumblue' => '#0000cd', 'mediumorchid' => '#ba55d3', 'mediumpurple' => '#9370db', 'mediumseagreen' => '#3cb371',
+            'mediumslateblue' => '#7b68ee', 'mediumspringgreen' => '#00fa9a', 'mediumturquoise' => '#48d1cc', 'mediumvioletred' => '#c71585',
+            'midnightblue' => '#191970', 'mintcream' => '#f5fffa', 'mistyrose' => '#ffe4e1', 'moccasin' => '#ffe4b5',
+            'navajowhite' => '#ffdead', 'navy' => '#000080', 'oldlace' => '#fdf5e6', 'olive' => '#808000',
+            'olivedrab' => '#6b8e23', 'orange' => '#ffa500', 'orangered' => '#ff4500', 'orchid' => '#da70d6',
+            'palegoldenrod' => '#eee8aa', 'palegreen' => '#98fb98', 'paleturquoise' => '#afeeee', 'palevioletred' => '#db7093',
+            'papayawhip' => '#ffefd5', 'peachpuff' => '#ffdab9', 'peru' => '#cd853f', 'pink' => '#ffc0cb',
+            'plum' => '#dda0dd', 'powderblue' => '#b0e0e6', 'purple' => '#800080', 'rebeccapurple' => '#663399',
+            'red' => '#ff0000', 'rosybrown' => '#bc8f8f', 'royalblue' => '#4169e1', 'saddlebrown' => '#8b4513',
+            'salmon' => '#fa8072', 'sandybrown' => '#f4a460', 'seagreen' => '#2e8b57', 'seashell' => '#fff5ee',
+            'sienna' => '#a0522d', 'silver' => '#c0c0c0', 'skyblue' => '#87ceeb', 'slateblue' => '#6a5acd',
+            'slategray' => '#708090', 'slategrey' => '#708090', 'snow' => '#fffafa', 'springgreen' => '#00ff7f',
+            'steelblue' => '#4682b4', 'tan' => '#d2b48c', 'teal' => '#008080', 'thistle' => '#d8bfd8',
+            'tomato' => '#ff6347', 'turquoise' => '#40e0d0', 'violet' => '#ee82ee', 'wheat' => '#f5deb3',
+            'white' => '#ffffff', 'whitesmoke' => '#f5f5f5', 'yellow' => '#ffff00', 'yellowgreen' => '#9acd32',
+        ];
     }
 
 
@@ -257,16 +353,22 @@ class Color extends CalculateAnything implements CalculatorInterface
     public function fromHSL($color)
     {
         $rgb = ['red' => 0, 'green' => 0, 'blue' => 0, 'alpha' => ''];
+        $alpha = '';
         $hue = 0;
         $lightness = 0;
         $saturation = 0;
 
         if (is_string($color)) {
             $matches = null;
-            preg_match('/hsl\( *(-?\d{1,3}) *, *(\d{1,3})%? *, *(\d{1,3})%? *\)/i', $color, $matches);
+            preg_match('/hsl\( *(-?\d{1,3}(?:\.\d+)?) *[, ] *(\d{1,3}(?:\.\d+)?)%? *[, ] *(\d{1,3}(?:\.\d+)?)%? *(?:[,\/] *(\d*\.?\d+)(%?))? *\)/i', $color, $matches);
 
             if (empty($matches)) {
                 return [];
+            }
+
+            $alpha = '';
+            if (isset($matches[4]) && $matches[4] !== '') {
+                $alpha = !empty($matches[5]) ? $matches[4] / 100 : (float) $matches[4];
             }
 
             $hue = $matches[1];
@@ -288,51 +390,53 @@ class Color extends CalculateAnything implements CalculatorInterface
 
         if ($h >= 0 && $h <= 60) {
             $rgb = [
-                'red' => round(($c + $m) * 255),
-                'green' => round(($x + $m) * 255, 2),
-                'blue' => floor($m * 255)
+                'red' => ($c + $m) * 255,
+                'green' => ($x + $m) * 255,
+                'blue' => $m * 255
             ];
         }
 
         if ($h > 60 && $h <= 120) {
             $rgb = [
-                'red' => round(($x + $m) * 255),
-                'green' => floor(($c + $m) * 255),
-                'blue' => floor($m * 255)
+                'red' => ($x + $m) * 255,
+                'green' => ($c + $m) * 255,
+                'blue' => $m * 255
             ];
         }
 
         if ($h > 120 && $h <= 180) {
             $rgb = [
-                'red' => round($m * 255),
-                'green' => floor(($c + $m) * 255),
-                'blue' => floor(($x + $m) * 255)
+                'red' => $m * 255,
+                'green' => ($c + $m) * 255,
+                'blue' => ($x + $m) * 255
             ];
         }
 
         if ($h > 180 && $h <= 240) {
             $rgb = [
-                'red' => round($m * 255),
-                'green' => floor(($x + $m) * 255),
-                'blue' => floor(($c + $m) * 255)
+                'red' => $m * 255,
+                'green' => ($x + $m) * 255,
+                'blue' => ($c + $m) * 255
             ];
         }
 
         if ($h > 240 && $h <= 300) {
             $rgb = [
-                'red' => round(($x + $m) * 255),
-                'green' => floor($m * 255),
-                'blue' => floor(($c + $m) * 255)
+                'red' => ($x + $m) * 255,
+                'green' => $m * 255,
+                'blue' => ($c + $m) * 255
             ];
         }
 
         if ($h > 300 && $h <= 360) {
             $rgb = [
-                'red' => round(($c + $m) * 255),
-                'green' => floor($m * 255),
-                'blue' => floor(($x + $m) * 255)
+                'red' => ($c + $m) * 255,
+                'green' => $m * 255,
+                'blue' => ($x + $m) * 255
             ];
         }
+
+        $rgb['alpha'] = $alpha;
 
         return $rgb;
     }
@@ -535,21 +639,12 @@ class Color extends CalculateAnything implements CalculatorInterface
     public function toHEX($colorData)
     {
         $color = $colorData['value'];
-        $r = dechex($color['red']);
-        $g = dechex($color['green']);
-        $b = dechex($color['blue']);
 
-        $hex = '#' . $r . $g . $b;
+        // dechex(0) is "0", every channel needs two digits
+        $hex = sprintf('#%02x%02x%02x', $color['red'], $color['green'], $color['blue']);
 
-        if (!empty($color['alpha'])) {
-            // https://davidwalsh.name/hex-opacity
-            $alpha = (float) $color['alpha'];
-            if ($alpha < 1) {
-                $alpha = $alpha * 100;
-            }
-            $alphaInt = round($alpha / 100 * 255);
-            $alpha = dechex($alphaInt);
-            $hex .= $alpha;
+        if ($color['alpha'] !== '') {
+            $hex .= sprintf('%02x', (int) round((float) $color['alpha'] * 255));
         }
 
         return $hex;
@@ -569,7 +664,7 @@ class Color extends CalculateAnything implements CalculatorInterface
         $g = $color['green'];
         $b = $color['blue'];
 
-        if (empty($color['alpha']) || (int)$color['alpha'] === 1) {
+        if ($color['alpha'] === '') {
             return 'rgb(' . $r . ', ' . $g . ', ' . $b . ')';
         }
 
@@ -627,7 +722,7 @@ class Color extends CalculateAnything implements CalculatorInterface
             }
         }
 
-        $hsl['h'] = round($h, 2 );
+        $hsl['h'] = round($h);
         $hsl['s'] = round($s, 2 ) * 100;
         $hsl['l'] = round($l, 2 ) * 100;
 
@@ -972,118 +1067,15 @@ class Color extends CalculateAnything implements CalculatorInterface
             return $items;
         }
 
-        foreach ($values as $value) {
+        foreach ($values as $format => $value) {
             $items[] = [
                 'title' => $value,
-                //'subtitle' => sprintf($strings['format_subtitle'], $format),
-                'arg' => $value
+                'subtitle' => is_string($format) ? sprintf($strings['format_subtitle'], strtoupper($format)) : '',
+                'arg' => $value,
+                'valid' => true,
             ];
         }
 
         return $items;
     }
-
-
-
-    /**
-     * Extract query data
-     * extract the values from and to
-     * from the query typed by the user
-     * it returns from, to and amount
-     */
-    private function extractQueryData($query)
-    {
-        $data = [];
-        $strings = $this->lang;
-
-        // handle two dates like: 25 December, 2019 - 31 December, 2019
-        if (strpos($query, ' - ') !== false) {
-            $data = str_replace(' - ', '|', $query);
-            $data = explode('|', $data);
-            $data = array_filter($data);
-
-            if (count($data) == 2) {
-                $time1 = $this->getDate(trim($data[0]));
-                $time2 = $this->getDate(trim($data[1]));
-                $subtitle = sprintf($strings['difference_subtitle'], $time1, $time2);
-
-                if ($time1 && $time2) {
-                    return [
-                        'title' => $time1->timespan($time2),
-                        'val' => $time1->timespan($time2),
-                        'subtitle' => $subtitle,
-                    ];
-                }
-
-                return false;
-            }
-        }
-
-        // Handle Until
-        if ($until = $this->dateIsUntill($query)) {
-            $utime = $until['time'];
-            $get_tr = $until['get'];
-            $check = $this->timesDifference('now', $utime, $until['get']);
-            $title = $check . ' ' . $get_tr;
-            $subtitle = sprintf($strings['until_subtitle'], $get_tr, $utime);
-
-            $title = str_replace(
-                array_keys($strings),
-                array_values($strings),
-                $title
-            );
-
-            $subtitle = str_replace(
-                array_keys($strings),
-                array_values($strings),
-                $subtitle
-            );
-
-            if ($check) {
-                return [
-                    'title' => $title,
-                    'val' => $check,
-                    'subtitle' => $subtitle,
-                ];
-            }
-
-            return false;
-        }
-
-        // Handle End of
-        if ($endof = $this->dateIsEndOf($query)) {
-            $end = $this->getDate($endof);
-            if ($end) {
-                return [
-                    'instance' => $end
-                ];
-            }
-
-            return false;
-        }
-
-        // Handle Start of
-        if ($startof = $this->dateIsStartOf($query)) {
-            $start = $this->getDate($startof);
-            if ($start) {
-                return [
-                    'instance' => $start
-                ];
-            }
-
-            return false;
-        } elseif ($this->isTimestamp($query)) {
-            $query = (int) $query;
-        }
-
-        $processed = $this->getDate($query);
-        if ($processed) {
-            return [
-                'instance' => $processed
-            ];
-        }
-
-        return false;
-    }
-
 }

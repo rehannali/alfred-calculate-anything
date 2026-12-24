@@ -425,5 +425,9 @@ return [
         'noapikey_subtitle' => 'Läs dokumentationen för mer information',
         'nosymbol_title' => 'Kryptovalutan är inte tillgänglig, kontrollera dokumentationen.',
         'updating_rates' => 'Uppdaterar kurser för kryptovalutor...',
-    ]
+    ],
+    'color' => [
+        'notvalid_subtitle' => 'Ange en färg som #336699, rgb(51, 102, 153) eller ett CSS-namn',
+        'format_subtitle' => '%s - kopiera till urklipp',
+    ],
 ];
