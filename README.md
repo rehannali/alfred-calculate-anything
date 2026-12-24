@@ -511,10 +511,14 @@ Given its less frequently used, time conversions require the use of the keyword 
 - time now + 3 workdays
 - time + 3 workdays
 
-# number of days until specified date
+# time until (or since) a date, in days, weeks, hours, minutes or seconds
+# with the full breakdown below, units can be short: d, w, h, hr, m, min, s, sec
 - time days until 31 december
 - time until 31 december
 - time hours until 31 december
+- time min until 31 december
+- time sec until tomorrow
+- time days until 1 january 2020
 
 # the start date of current year
 - time start of year
