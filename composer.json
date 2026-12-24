@@ -1,8 +1,14 @@
 {
     "license": "MIT",
-    "minimum-stability": "dev",
-    "prefer-stable": true,
     "require": {
-        "jenssegers/date": "3.5"
+        "php": ">=8.1",
+        "nesbot/carbon": "^3.8.4"
+    },
+    "config": {
+        "platform": {
+            "php": "8.1.0"
+        },
+        "optimize-autoloader": true,
+        "sort-packages": true
     }
 }

@@ -3,7 +3,7 @@
 namespace Workflow\Tools;
 
 use DateTimeZone;
-use Jenssegers\Date\Date;
+use Carbon\Carbon as Date;
 use Workflow\CalculateAnything as CalculateAnything;
 
 class Time extends CalculateAnything implements CalculatorInterface
@@ -56,7 +56,8 @@ class Time extends CalculateAnything implements CalculatorInterface
      */
     public function processQuery()
     {
-        Date::setLocale($this->display_language);
+        // Carbon uses language codes, es_ES becomes es
+        Date::setLocale(strtolower(explode('_', $this->display_language)[0]));
 
         if (!$this->shouldProcess(strlen($this->query))) {
             return false;
@@ -107,7 +108,7 @@ class Time extends CalculateAnything implements CalculatorInterface
 
         foreach ($this->display_formats as $format) {
             $format = trim($format);
-            $date = $instance->format($format);
+            $date = $instance->translatedFormat($format);
             $items[] = [
                 'title' => $date,
                 'subtitle' => sprintf($strings['format_subtitle'], $format),
@@ -121,7 +122,7 @@ class Time extends CalculateAnything implements CalculatorInterface
             $now = Date::now()->startOfSecond();
             $target = $instance->copy()->startOfSecond();
             if ($now > $target) {
-                $count = $target->ago();
+                $count = $target->diffForHumans();
             } else {
                 $count = $target->timespan($now);
             }
@@ -386,7 +387,8 @@ class Time extends CalculateAnything implements CalculatorInterface
         }
 
         try {
-            $d = new Date($time, new DateTimeZone($this->timezone));
+            $tz = new DateTimeZone($this->timezone);
+            $d = is_int($time) ? Date::createFromTimestamp($time, $tz) : new Date($time, $tz);
         } catch (\Throwable $th) {
             // Printing here would corrupt the JSON returned to Alfred
             $d = false;
@@ -414,7 +416,7 @@ class Time extends CalculateAnything implements CalculatorInterface
         }
 
         if ($format == 'days') {
-            $diff_hours = $time1->diffInHours($time2);
+            $diff_hours = (int) abs($time1->diffInHours($time2));
             if ($diff_hours < 24) {
                 return $diff_hours;
             }
@@ -422,19 +424,19 @@ class Time extends CalculateAnything implements CalculatorInterface
             return round($diff_hours / 24);
         }
         if ($format == 'hours') {
-            return $time1->diffInHours($time2);
+            return (int) abs($time1->diffInHours($time2));
         }
         if ($format == 'minutes') {
-            return $time1->diffInMinutes($time2);
+            return (int) abs($time1->diffInMinutes($time2));
         }
         if ($format == 'seconds') {
-            return $time1->diffInSeconds($time2);
+            return (int) abs($time1->diffInSeconds($time2));
         }
         if ($format == 'milliseconds') {
-            return $time1->diffInMilliseconds($time2);
+            return (int) abs($time1->diffInMilliseconds($time2));
         }
         if ($format == 'microseconds') {
-            return $time1->diffInMicroseconds($time2);
+            return (int) abs($time1->diffInMicroseconds($time2));
         }
     }
 

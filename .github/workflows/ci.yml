@@ -40,6 +40,13 @@ jobs:
       - name: Run tests
         run: php tests/run.php
 
+      - name: Upload the resolved composer.lock
+        if: matrix.php == '8.1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: composer-lock
+          path: composer.lock
+
   build:
     name: Build workflow
     needs: test

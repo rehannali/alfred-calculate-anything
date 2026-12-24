@@ -3,7 +3,6 @@
 namespace Workflow\Tools;
 
 use DateTimeZone;
-use Jenssegers\Date\Date;
 use Workflow\CalculateAnything as CalculateAnything;
 
 class Color extends CalculateAnything implements CalculatorInterface
