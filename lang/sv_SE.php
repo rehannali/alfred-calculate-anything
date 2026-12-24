@@ -444,6 +444,8 @@ return [
         'trillion' => 'biljoner',
         'lakh' => 'lakh',
         'crore' => 'crore',
+        'indian' => 'Indiskt talsystem',
+        'international' => 'Internationellt talsystem',
         'too_large' => 'Talet är för stort',
         'cmd' => 'Kopiera värdet utan prefix eller format',
     ],

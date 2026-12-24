@@ -442,6 +442,8 @@ return [
         'trillion' => 'billones',
         'lakh' => 'lakh',
         'crore' => 'crore',
+        'indian' => 'Numeración india',
+        'international' => 'Numeración internacional',
         'too_large' => 'El número es demasiado grande',
         'cmd' => 'Presiona enter para copiar el valor sin prefijo ni formato',
     ],
