@@ -702,7 +702,7 @@ php tests/run.php            # all cases
 php tests/run.php currency   # only cases matching a word
 ```
 
-GitHub Actions lints the code and runs the suite on PHP 8.1 to 8.5 for every push and pull request, then builds the workflow. To build `Calculate.Anything.alfredworkflow` locally run `bin/build.sh`. Pushing a tag attaches the built workflow to the GitHub release.
+GitHub Actions lints the code and runs the suite, which also fails on PHP warnings and deprecations from the workflow code, on PHP 8.1 to 8.6 for every push and pull request, then builds the workflow. To build `Calculate.Anything.alfredworkflow` locally run `bin/build.sh`. Pushing a tag attaches the built workflow to the GitHub release.
 
 ## Changelog
 
