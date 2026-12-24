@@ -13,21 +13,27 @@ There are several conversion workflows out there but I wanted a workflow that wo
 ## Features
 
 - **Natural language** - type `100 euros to dollars`, `100 euros in usd`, `100€ to $`, `100eur usd`, `100 euros a dolares` -- it does not matter, the same result will be displayed
-- **Multiple languages** - the workflow has support for natural language in English, Spanish and Swedish
+- **Multiple languages** - the workflow has support for natural language in English, Spanish, Swedish and Dutch
 - **Currency** - Up to 168 currencies
 - **Cryptocurrency** - Support for 5,000 cryptocurrencies
-- **Units** - `100 kilometers to meters` or `100 km to m` or simply `100km m`
+- **Units** - `100 kilometers to meters` or `100 km to m` or simply `100km m`, including area (`4500 sqft to m2`), cooking (`2 cups to ml`) and imperial units (`8 furlongs to mi`)
 - **Data Storage** - `100 gigabytes in megabytes`, `2 gb to mb`, `400MiB to kib`, `2tb gb` etc.
 - **Percentages** - `100 + 16%`, `100 - 16%`, `40 as a % of 50`, `20 is what % of 50` etc.
 - **px,em,rem,pt** - `12px` or `12px to em` or `12px pt`
-- **Time** - `time +15 years`, `time now plus 6 hours` or convert a timestamp
+- **Time** - `time +15 years`, `time now plus 6 hours`, convert a timestamp or a timezone (`time 3pm PST to CET`)
+- **Color** - `color #336699 rgb`, `color rgb(51, 102, 153) hex` or `color rebeccapurple` for every format
+- **Numbers** - number bases (`255 to hex`, `0xff`), scales (`2.5 crore`, `15 lakh to million`), amount suffixes (`10M EUR in USD`) and scientific notation (`1e-5m to cm`)
 - **VAT** - value added tax calculations, we all need this
 - **Translations** You can create your own translations to display results in your language
 - **Keywords** Extend the natural language support so you can type `100 dolares a pesos` and see the result of `100usd to mxn`
 
 ## Installation
 
-Install from the [workflow gallery](https://alfred.app/workflows/biatidigital/calculate-anything/) if dependencies are not automatically installed by Alfred you can install them directly from Alfred https://www.alfredapp.com/help/kb/dependencies/ or manually install PHP with brew `brew install php`.
+Download `Calculate.Anything.alfredworkflow` from the [releases page](../../releases) and open it. The workflow works with Alfred 5 and 6.
+
+It requires PHP 8.1 or later with the `curl`, `mbstring`, `iconv` and `intl` extensions. If dependencies are not automatically installed by Alfred you can install them directly from Alfred https://www.alfredapp.com/help/kb/dependencies/ or manually install PHP with brew `brew install php`, which includes these extensions. With MacPorts install them with `sudo port install php85-curl php85-mbstring php85-iconv php85-intl`.
+
+When a required extension is missing, the workflow shows which one instead of failing silently.
 
 ## Configuration
 
@@ -58,6 +64,17 @@ You can use natural language or a few characters -- that's all! For example:
 ```
 
 You can set a base currencies so if you type for example **120 euros** it will be automatically converted to the currencies that you configured.
+
+Amounts can use a suffix or scientific notation:
+
+```sql
+- 10M EUR in USD
+- 2.5k usd to eur
+- 1.5b jpy
+- 1 lakh inr
+- 2 crore inr to usd
+- 1.5e3 usd to eur
+```
 
 All these examples just work. You can add spaces between the value and the currency or not.
 
@@ -155,6 +172,10 @@ When a result is displayed you can use action modifiers to copy the value in dif
 - **Option + Return**
    Press Option + Return to copy the value of a single unit, for example 23.76
 
+### Custom Cryptocurrencies
+
+The workflow loads the top 5,000 cryptocurrencies. Add other coins to the **Custom cryptocurrencies** field in the configuration as a comma separated list of symbols, for example `PEPE, WIF`. They are fetched right away and take precedence over coins that share the same symbol.
+
 ### Cryptocurrency Api Key
 
 You need to get a free API key from [https://coinmarketcap.com/api/pricing/](https://coinmarketcap.com/api/pricing/). This takes less than a minute.
@@ -225,6 +246,14 @@ yd      | Yard
 mi      | Mile
 nmi     | Nautical Mile
 h       | Hand
+thou    | Thou (mil)
+link    | Link
+rod     | Rod (pole)
+chain   | Chain
+furlong | Furlong
+league  | League
+fathom  | Fathom
+cable   | Cable
 ly      | Lightyear
 au      | Astronomical Unit
 pc      | Parsec
@@ -239,7 +268,14 @@ cm2     | Square Centimeter
 mm2     | Square Milimeter
 ft2     | Square Foot
 mi2     | Square Mile
+in2     | Square Inch (`sq in`)
+yd2     | Square Yard (`sq yd`)
+ac      | Acre
 ha      | Hectare
+perch   | Perch
+rood    | Rood
+
+Natural language works too: `square feet`, `sqft`, `sq ft`, `square meters`, `sqm`, `acres` and `hectares`.
 
 #### Available Volume Units
 
@@ -255,7 +291,19 @@ pt      | Pint (US Pint)
 ukpt    | Pint (UK Pint)
 gal     | Gallon (US Gallon)
 ukgal   | Gallon (UK Gallon)
-floz    | Fluid ounce
+floz    | Fluid ounce (US), `oz` also means fluid ounce when converting a volume
+ukfloz  | Fluid ounce (UK)
+cup     | Cup (US)
+ukcup   | Cup (UK)
+mcup    | Cup (metric)
+tbsp    | Tablespoon
+tsp     | Teaspoon
+gill    | Gill (UK)
+usgill  | Gill (US)
+peck    | Peck
+bushel  | Bushel (UK)
+usbushel| Bushel (US)
+bbl     | Oil barrel
 
 #### Available Weight Units
 
@@ -271,6 +319,11 @@ oz      | Ounce
 t       | Metric Tonne
 ukt     | UK Long Ton
 ust     | US Short Ton
+gr      | Grain
+dr      | Drachm
+qr      | Quarter
+cwt     | Hundredweight (UK)
+uscwt   | Hundredweight (US)
 
 #### Available Speed Units
 
@@ -451,6 +504,8 @@ Given its less frequently used, time conversions require the use of the keyword 
 
 # number of days until specified date
 - time days until 31 december
+- time until 31 december
+- time hours until 31 december
 
 # the start date of current year
 - time start of year
@@ -478,7 +533,18 @@ Given its less frequently used, time conversions require the use of the keyword 
 - time 25 December, 2021 - 31 December, 2021
 - time 31-11-2019 - 21-11-2019
 - time 11/31/2019 - 11/21/2019
+
+# convert between timezones, results use your timezone by default
+- time 3pm PST
+- time 15:00 PST to CET
+- time 15 PST
+- time 9am new york to london
+- time 5pm UTC+5:30
+- time now in Tokyo
+- time UTC
 ```
+
+Timezones can be abbreviations like `PST`, `EST`, `CET` or `IST`, which follow the daylight saving time of their region, UTC offsets like `UTC+5:30`, or city names like `Tokyo`, `New York` or `San Francisco`.
 
 <p align="center">
 <img src="/assets/gifts/time-v3.gif?raw=true">
@@ -488,7 +554,7 @@ Given its less frequently used, time conversions require the use of the keyword 
 
 The following options are available.  Simply launch Alfred, type `ca` and select any of the options below. [View the configuration section for more info](#configuration).
 
-- **Set base timezone** Base time zone used to calculate dates in your time zone, search and select your zone from the list and press Return to save it.
+- **Set base timezone** Base time zone used to calculate dates in your time zone, search and select your zone from the list and press Return to save it. When no zone is selected the timezone of your Mac is used.
 - **Add date format** Configure a new date format so the date is displayed the way you want, for example **j F, Y, g:i:s a** ([more information about available values for date](https://www.php.net/manual/en/function.date.php))
 
 ## VAT (Value Added Tax)
@@ -511,6 +577,42 @@ Calculate Anything will provide the following conversions:
 - 400 plus VAT = 464 (the Amount plus VAT)
 - 400 minus VAT = 344.82 (the Amount minus VAT, useful if you have a final amount and want to know the VAT applied)
 
+## Color
+
+Colors are converted with the **color** keyword. Name the target format or leave it out to see the color in every format.
+
+```sql
+- color #336699 rgb
+- color rgb(51, 102, 153) to hex
+- color rgba(255, 0, 0, 0.5) hex
+- color hsl(210 50% 40%) cmyk
+- color 336699 hsl
+- color rebeccapurple
+```
+
+Supported formats are HEX (with alpha), RGB, HSL, HSV/HSB, HWB, CMYK and Lab, plus the CSS color names as input.
+
+## Numbers
+
+Convert between number bases, number scales and the Indian numbering system.
+
+```sql
+# number bases
+- 255 to hex
+- 255 in binary
+- 0xff
+- 0b1010 to decimal
+- 0o17 as hex
+
+# number scales
+- 2.5 crore
+- 15 lakh to million
+- 1500000 in lakh
+- 3 billion to crore
+```
+
+Results can be displayed with Indian digit grouping (12,34,567.89) by selecting it in the number output format option.
+
 ## Languages
 
 This is a list of available languages:
@@ -520,6 +622,9 @@ Language   | Code
 English    | en_EN
 Spanish    | es_ES
 Swedish    | sv_SE
+Dutch      | nl_NL
+
+Strings that are missing in a translation are displayed in English.
 
 To create your own translation, just follow these steps:
 
@@ -586,6 +691,18 @@ For currency, percentage and unit conversions, Calculate Anything will only proc
 ## Deleting cache
 
 The workflow stores information about currency and cryptocurrency rates, to clear the cache open alfred and type `_caclear`
+
+## Development
+
+The test suite runs every calculator through `process.php` like Alfred does, using fixture exchange rates so no API is called:
+
+```sh
+composer install
+php tests/run.php            # all cases
+php tests/run.php currency   # only cases matching a word
+```
+
+GitHub Actions lints the code and runs the suite on PHP 8.1 to 8.5 for every push and pull request, then builds the workflow. To build `Calculate.Anything.alfredworkflow` locally run `bin/build.sh`. Pushing a tag attaches the built workflow to the GitHub release.
 
 ## Changelog
 

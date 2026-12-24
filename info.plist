@@ -1424,11 +1424,13 @@ There are several conversion workflows out there but I wanted a workflow that wo
 - **Natural language** - type `100 euros to dollars`, `100 euros in usd`, `100€ to $`, `100eur usd`, `100 euros a dolares` -- it does not matter, the same result will be displayed
 - **Currency** - Up to 168 currencies
 - **Cryptocurrency** - Support for up to 5,000 cryptocurrencies
-- **Units** - `100 kilometers to meters` or `100 km to m` or simply `100km m`
+- **Units** - `100 kilometers to meters` or `100 km to m` or simply `100km m`, plus area, cooking and imperial units (`4500 sqft to m2`, `2 cups to ml`)
 - **Data Storage** - `100 gigabytes in megabytes`, `2 gb to mb`, `400MiB to kib`, `2tb gb` etc.
 - **Percentages** - `100 + 16%`, `100 - 16%`, `40 as a % of 50`, `20 is what % of 50` etc.
 - **px,em,rem,pt** - `12px` or `12px to em` or `12px pt`
-- **Time** - `time +15 years`, `time now plus 6 hours` or convert a timestamp
+- **Time** - `time +15 years`, `time now plus 6 hours`, convert a timestamp or a timezone (`time 3pm PST to CET`)
+- **Color** - `color #336699 rgb`, `color rgb(51, 102, 153) hex` or `color rebeccapurple` for every format
+- **Numbers** - `255 to hex`, `0xff`, `2.5 crore`, `15 lakh to million`, `10M EUR in USD`, `1e-5m to cm`
 - **VAT** - value added tax calculations, we all need this
 - **Translations** You can create your own translations to display results in your language
 - **Keywords** Extend the natural language support so you can type `100 dolares a pesos` and see the result of `100usd to mxn`
