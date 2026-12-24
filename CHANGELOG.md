@@ -1,5 +1,38 @@
 # Changelog
 
+### v4.1.0
+
+New:
+
+- Color: `color #336699 rgb` converts to one format, `color #336699` shows HEX, RGB, HSL, HSV, HWB, CMYK and Lab. Accepts rgba, hsla, hex without # and CSS color names
+- Timezones: `time 3pm PST`, `time 15:00 PST to CET`, `time 15 PST`, `time now in Tokyo`, `time UTC`, with abbreviations, UTC offsets and city names
+- Numbers: number bases (`255 to hex`, `0xff`, `0b1010 to decimal`) and scales including lakh and crore (`2.5 crore`, `15 lakh to million`)
+- Indian digit grouping (12,34,567.89) as number output format
+- Amount suffixes for currencies: `10M EUR in USD`, `2.5k usd`, `1 lakh inr`
+- Scientific notation: `1e-5m to cm`, `1.5e3 usd to eur`
+- Units: cups, tablespoons, teaspoons, acres, square inches and yards, and the remaining imperial units (furlong, chain, league, fathom, gill, peck, bushel, barrel, grain, hundredweight and more)
+- Custom cryptocurrencies can be configured in the workflow configuration
+- Dutch translation, contributed by Jurgen Thijs
+- Missing strings in a translation fall back to English
+
+Fixed:
+
+- Time: documented formats like `25 December, 2021` and `31/12/2021` parsed wrong dates, `until 31 december` without a unit, Spanish accents on macOS, Swedish never worked, timespans were one second short, parse errors broke the output
+- Time: dates were calculated in Los Angeles time when no timezone was selected, the macOS timezone is used now
+- Units: area conversions always failed, `84 in ft` showed `7 ft, 12 in`, wrong UK gallon, `uk pints` used the US pint, `ml to oz` failed, imperial factors were rounded so 1 lb was 15.99998 oz
+- Percentages ignored the comma decimal separator (`10,5 + 5%`)
+- Copy without format copied wrong values with the `1.234,56` and `1 234,56` formats (1.000.000 was copied as 1)
+- VAT showed 3 truncated decimals and no longer requires the bcmath extension
+- Cryptocurrency: USD to crypto unit rate was 1000 times too high, `1 btc to btc` and zero amounts failed
+- Currency: a missing rate showed 0 instead of an error, same currency results were not formatted
+- Very small numbers showed as 0.0000 and numbers of 15 digits or more lost precision
+
+Changed:
+
+- Requires PHP 8.1 or later
+- Replaced the abandoned jenssegers/date with Carbon 3, the previous Carbon release is affected by security advisories and printed deprecation warnings on PHP 8.4 and later
+- Added a test suite and CI that runs it on PHP 8.1 to 8.5 and builds the workflow
+
 ### v4.0.8
 
 - Fixed: Cryptocurrencies sharing a ticker (e.g. BTC, XRP, DOGE) resolved to unrelated low-ranked tokens, the top-ranked coin is now used

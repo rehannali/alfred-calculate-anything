@@ -11,6 +11,7 @@ use Workflow\Tools\Vat;
 use Workflow\Tools\Time;
 use Workflow\Tools\DataStorage;
 use Workflow\Tools\Color;
+use Workflow\Tools\Numbers;
 
 class CalculateAnything
 {
@@ -90,6 +91,9 @@ class CalculateAnything
             $query = 'now';
         }
 
+        $query = $this->expandScientificNotation($query);
+        self::$_query = $query;
+
         $lenght = strlen($query);
         // For all calculators that do not require a keyword
         // the passed query must have at least 3 characters
@@ -137,6 +141,25 @@ class CalculateAnything
             return $units->processQuery();
         }
 
+        // Number bases and scales: 255 to hex, 2.5 crore, 15 lakh to million
+        $numbers = new Numbers($query);
+        if ($numbers->shouldProcess($lenght)) {
+            return $numbers->processQuery();
+        }
+
+        // Amount suffixes before a currency: 10M EUR in USD, 2.5k usd
+        $expanded = $this->expandAmountSuffix($query);
+        if ($expanded) {
+            $suffixed_currency = new Currency($expanded);
+            if ($suffixed_currency->shouldProcess(strlen($expanded))) {
+                return $suffixed_currency->processQuery();
+            }
+            $suffixed_crypto = new Cryptocurrency($expanded);
+            if ($suffixed_crypto->shouldProcess(strlen($expanded))) {
+                return $suffixed_crypto->processQuery();
+            }
+        }
+
         if ($percentages->shouldProcess($lenght)) {
             return $percentages->processQuery();
         }
@@ -162,6 +185,58 @@ class CalculateAnything
         }
 
         return $processed;
+    }
+
+
+    /**
+     * Expand scientific notation
+     * 1e-5m to cm becomes 0.00001m to cm
+     *
+     * @param string $query
+     * @return string
+     */
+    public function expandScientificNotation($query)
+    {
+        return preg_replace_callback('/^(-?\d+(?:[.,]\d+)?)e([+-]?\d{1,3})/i', function ($m) {
+            $mantissa = str_replace(',', '.', $m[1]);
+            $number = (float) ($mantissa . 'e' . $m[2]);
+            $decimals = max(0, -((int) floor(log10(abs($number) ?: 1))) + 14);
+            $plain = rtrim(rtrim(sprintf('%.' . min($decimals, 40) . 'F', $number), '0'), '.');
+            if ($this->getSetting('decimal_separator', 'dot') === 'comma') {
+                $plain = str_replace('.', ',', $plain);
+            }
+            return $plain;
+        }, $query);
+    }
+
+
+    /**
+     * Expand amount suffix
+     * 10M EUR in USD becomes 10000000 EUR in USD, only used
+     * when the rest of the query is a currency conversion
+     *
+     * @param string $query
+     * @return string|false
+     */
+    public function expandAmountSuffix($query)
+    {
+        $multipliers = [
+            'k' => 1e3, 'm' => 1e6, 'mn' => 1e6, 'mm' => 1e6, 'b' => 1e9, 'bn' => 1e9, 't' => 1e12, 'tn' => 1e12,
+            'lakh' => 1e5, 'lakhs' => 1e5, 'lac' => 1e5, 'crore' => 1e7, 'crores' => 1e7, 'cr' => 1e7,
+        ];
+        $words = implode('|', array_keys($multipliers));
+
+        if (!preg_match('/^(\d[\d.,]*) ?(' . $words . ') (.+)$/i', $query, $m)) {
+            return false;
+        }
+
+        $amount = $this->cleanupNumber($m[1]) * $multipliers[strtolower($m[2])];
+        $plain = rtrim(rtrim(sprintf('%.6F', $amount), '0'), '.');
+        if ($this->getSetting('decimal_separator', 'dot') === 'comma') {
+            $plain = str_replace('.', ',', $plain);
+        }
+
+        return $plain . ' ' . $m[3];
     }
 
 
@@ -407,6 +482,7 @@ class CalculateAnything
         if (\Alfred\getAlfredVersion() >= 5) {
             $new_settings = \Alfred\getVariables(self::$settingsArgsV5);
 
+            $new_settings += ['language' => '', 'date_format' => ''];
             if (!empty($settings['language']) && $settings['language'] !== 'en_EN' && $new_settings['language'] !== 'en_EN') {
                 $settings['language'] = $new_settings['language'];
             }
@@ -727,6 +803,37 @@ class CalculateAnything
     }
 
     /**
+     * Unformat number
+     * convert a number produced by formatNumber() back
+     * to plain digits, e.g. "1.100,55" becomes "1100.55"
+     * it follows the output format instead of the input
+     * decimal separator used by cleanupNumber()
+     *
+     * @param string|int|float $formatted
+     * @return string
+     */
+    public function unformatNumber($formatted)
+    {
+        if (!is_string($formatted)) {
+            return $formatted;
+        }
+
+        switch ($this->getSetting('number_output_format', 'comma_dot')) {
+            case 'dot_comma':
+                $formatted = str_replace(['.', ','], ['', '.'], $formatted);
+                break;
+            case 'space_comma':
+                $formatted = str_replace([' ', ','], ['', '.'], $formatted);
+                break;
+            default:
+                $formatted = str_replace(',', '', $formatted);
+                break;
+        }
+
+        return preg_replace('/[^0-9.\-]/', '', $formatted);
+    }
+
+    /**
      * Format number
      * handle number format for the multiple
      * converters and their specific rules
@@ -747,6 +854,7 @@ class CalculateAnything
         if (gettype($decimals) === 'string') {
             $decimals = floatval($decimals);
         }
+        $requested_decimals = $decimals;
 
         // Check if number is then parse as float value of that
         preg_match('/([-+]?[0-9]*\.?[0-9]+)([eE][-+]?[0-9]+)/s', $number, $matches);
@@ -770,6 +878,7 @@ class CalculateAnything
                 $decimal_point = '.';
                 break;
         }
+        $indian_grouping = $output_format === 'indian';
 
         //if decimals are .00 remove them
         if (fmod($number, 1) === 0.00) {
@@ -778,17 +887,32 @@ class CalculateAnything
 
         // handle numbers with a lot of decimals like
         // 0.00035486302682 to bypass the decimals configured by the user
-        $data = explode('.', $number . '');
-        $decimals_in_number = end($data);
-        $total_decimals_in_number = strlen($decimals_in_number);
+        // small floats are cast as "1.0E-5", use plain notation with
+        // 15 significant digits so the decimals can be counted
+        $plain = (string) $number;
+        if (stripos($plain, 'e') !== false && (float) $number != 0) {
+            $exponent = (int) floor(log10(abs((float) $number)));
+            $plain = sprintf('%.' . max(0, 14 - $exponent) . 'F', (float) $number);
+            $plain = rtrim(rtrim($plain, '0'), '.');
+        }
 
-        if (str_starts_with($decimals_in_number, '0')) {
-            preg_match('/^(0+)([1-9]{1,})/', $decimals_in_number, $matches);
+        $data = explode('.', $plain);
+        $decimals_in_number = count($data) > 1 ? end($data) : '';
+        $total_decimals_in_number = strlen($decimals_in_number);
+        $max_decimals = 8;
+
+        // only for values below 1, 1.005 with 2 decimals is 1.00
+        if (abs((float) $number) < 1 && str_starts_with($decimals_in_number, '0')) {
+            preg_match('/^(0+)([1-9]\d*)/', $decimals_in_number, $matches);
             if (!empty($matches) && !empty($matches[1]) && !empty($matches[2])) {
-                if (strlen($matches[2]) > $decimals) {
-                    $decimals = strlen($matches[1]) + $decimals;
+                $leading_zeros = strlen($matches[1]);
+                // keep a few significant digits on very small numbers
+                $max_decimals = max($max_decimals, $leading_zeros + 4);
+
+                if ($decimals >= 0 && strlen($matches[2]) > $decimals) {
+                    $decimals = $leading_zeros + $decimals;
                 } else {
-                    $decimals = strlen($matches[1]) + strlen($matches[2]);
+                    $decimals = $leading_zeros + strlen($matches[2]);
                 }
             }
         }
@@ -799,15 +923,46 @@ class CalculateAnything
 
         $negation = ($number < 0) ? (-1) : 1;
         $coefficient = 10 ** $decimals;
-        $number = $negation * floor((string)(abs($number) * $coefficient)) / $coefficient;
+        // (string) keeps only 14 significant digits, use 15 so values like
+        // 999999999999999 are not rounded up while 0.29 * 100 stays 29
+        $number = $negation * floor((float) sprintf('%.15g', abs($number) * $coefficient)) / $coefficient;
 
         if ($number > 1 && $decimals > $total_decimals_in_number) {
             $decimals = $total_decimals_in_number;
         }
-        if ($decimals > 8) {
-            $decimals = 8;
+        if ($decimals > $max_decimals) {
+            $decimals = $max_decimals;
         }
 
-        return number_format($number, $decimals, $decimal_point, $thousands_sep);
+        $formatted = number_format($number, $decimals, $decimal_point, $thousands_sep);
+
+        // Floats only hold about 15 significant digits, 3e25 would be
+        // shown as 30,000,000,000,000,000,570,425,344
+        if (abs($number) >= 1e15) {
+            $digits = sprintf('%.14e', abs($number));
+            [$mantissa, $exponent] = explode('e', $digits);
+            $integer = rtrim(str_replace('.', '', $mantissa), '0');
+            $integer = str_pad($integer, (int) $exponent + 1, '0');
+            $formatted = ($number < 0 ? '-' : '') . strrev(implode($thousands_sep, str_split(strrev($integer), 3)));
+        }
+
+        // Indian numbering groups by two after the first thousand: 12,34,567
+        if ($indian_grouping) {
+            $parts = explode('.', number_format($number, $decimals, '.', ''));
+            $sign = str_starts_with($parts[0], '-') ? '-' : '';
+            $int = ltrim($parts[0], '-');
+            if (strlen($int) > 3) {
+                $int = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', substr($int, 0, -3)) . ',' . substr($int, -3);
+            }
+            $formatted = $sign . $int . (isset($parts[1]) ? '.' . $parts[1] : '');
+        }
+
+        // When no decimals were requested show only the significant
+        // ones, 3.5273962 instead of 3.52739620
+        if ($requested_decimals == -1 && $decimals > 0) {
+            $formatted = rtrim(rtrim($formatted, '0'), $decimal_point);
+        }
+
+        return $formatted;
     }
 }

@@ -106,6 +106,8 @@ return [
 
         'difference_subtitle' => 'Tidsskillanden mellan %s och %s',
         'until_subtitle' => '%s till %s',
+        'zone_subtitle' => '%s (%s)',
+        'zone_from_subtitle' => '%s, från %s',
         'notvalid_subtitle' => 'Fyll i ett korrekt datum',
         'format_subtitle' => 'Formatera %s',
         'cmd' => 'Kopiera till urklipp',
@@ -158,6 +160,7 @@ return [
         'ft2' => 'Kvadratfot',
         'mi2' => 'Kvadratmile',
         'ha'  => 'hektar',
+        'ac'  => 'Tunnland',
 
         'volume'  => 'Volym',
         'l'   => 'Liter',
@@ -165,6 +168,11 @@ return [
         'm3'  => 'Kubikmeter',
         'pt'  => 'Pint',
         'gal' => 'Galon',
+        'cup' => 'Kopp',
+        'ukcup' => 'Brittisk kopp',
+        'mcup' => 'Metrisk kopp',
+        'tbsp' => 'Matsked',
+        'tsp' => 'Tesked',
 
         'weight' => 'Vikt',
         'kg' => 'Kilogram',
@@ -407,6 +415,7 @@ return [
         'alt' => 'Kopiera valutakursen till urklipp',
         'fetch_error' => 'Kunde inte hämta valutakurser',
         'nofixerapikey_title' => 'Du måste ställa in API-nyckeln för Fixer',
+        'rate_unavailable' => 'Växelkurs saknas för %s',
         'fixer_key_rejected' => 'Fixer godkände inte API-nyckeln, kontrollera den i workflowets inställningar',
         'updating_rates' => 'Updaterar valutakurser...',
     ],
@@ -418,5 +427,24 @@ return [
         'noapikey_subtitle' => 'Läs dokumentationen för mer information',
         'nosymbol_title' => 'Kryptovalutan är inte tillgänglig, kontrollera dokumentationen.',
         'updating_rates' => 'Uppdaterar kurser för kryptovalutor...',
-    ]
+    ],
+    'color' => [
+        'notvalid_subtitle' => 'Ange en färg som #336699, rgb(51, 102, 153) eller ett CSS-namn',
+        'format_subtitle' => '%s - kopiera till urklipp',
+    ],
+    'numbers' => [
+        'number' => 'Nummer',
+        'base_16' => 'Hexadecimal',
+        'base_10' => 'Decimal',
+        'base_8' => 'Oktal',
+        'base_2' => 'Binär',
+        'thousand' => 'tusen',
+        'million' => 'miljoner',
+        'billion' => 'miljarder',
+        'trillion' => 'biljoner',
+        'lakh' => 'lakh',
+        'crore' => 'crore',
+        'too_large' => 'Talet är för stort',
+        'cmd' => 'Kopiera värdet utan prefix eller format',
+    ],
 ];

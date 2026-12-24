@@ -53,13 +53,16 @@ class Percentage extends CalculateAnything implements CalculatorInterface
         }
 
         // preg_match('/^([0-9,.\s]+)\s?' . $stopwords . '\s?(\d*\.?\d*%?)/i', $query, $matches);
-        preg_match('/^(\d*\.?\d*%?)\s?' . $stopwords . '\s?(\d*\.?\d*%?)/i', $query, $matches);
+        preg_match('/^(\d[\d.,]*%?)\s?' . $stopwords . '\s?(\d[\d.,]*%?)/i', $query, $matches);
 
         if (empty($matches)) {
             return false;
         }
 
-        $matches = array_filter($matches);
+        // keep "0", array_filter() would drop it: 0 + 10%
+        $matches = array_filter($matches, function ($value) {
+            return $value !== '' && $value !== null;
+        });
         if (count($matches) < 4) {
             return false;
         }
@@ -128,7 +131,7 @@ class Percentage extends CalculateAnything implements CalculatorInterface
                 'mods' => [
                     'cmd' => [
                         'valid' => true,
-                        'arg' => $this->cleanupNumber($val),
+                        'arg' => $this->unformatNumber($val),
                         'subtitle' => $this->lang['alt'],
                     ],
                 ]
@@ -148,7 +151,7 @@ class Percentage extends CalculateAnything implements CalculatorInterface
     private function percentageOf()
     {
         $query = $this->query;
-        $query = preg_replace('/[^0-9.%]/', ' ', $query);
+        $query = preg_replace('/[^0-9.,%]/', ' ', $query);
         $query = preg_replace('!\s+!', ' ', $query);
         $data = explode(' ', $query);
 
@@ -211,7 +214,7 @@ class Percentage extends CalculateAnything implements CalculatorInterface
         $percent = $this->cleanupNumber($percentage);
         $percent_min = ($percent / 100) * $amount;
 
-        $result = $percent == 100 ? '0.00' : $this->formatNumber($amount - $percent_min);
+        $result = $this->formatNumber($percent == 100 ? 0 : $amount - $percent_min);
         return $result;
 
         /*
@@ -252,9 +255,12 @@ class Percentage extends CalculateAnything implements CalculatorInterface
         $lang = $this->lang;
 
         $values = [];
-        $values["{$percentage}%"] = sprintf($lang['result'], $val1, "{$percentage}%", $val2);
-        $values["{$pincrease}%"] = sprintf($lang['increase'], $val1, $val2, "{$pincrease}%");
-        $values["{$pdecrease}%"] = sprintf($lang['decrease'], $val2, $val1, "{$pdecrease}%");
+        $fval1 = $this->formatNumber($val1);
+        $fval2 = $this->formatNumber($val2);
+
+        $values["{$percentage}%"] = sprintf($lang['result'], $fval1, "{$percentage}%", $fval2);
+        $values["{$pincrease}%"] = sprintf($lang['increase'], $fval1, $fval2, "{$pincrease}%");
+        $values["{$pdecrease}%"] = sprintf($lang['decrease'], $fval2, $fval1, "{$pdecrease}%");
 
         return $values;
     }

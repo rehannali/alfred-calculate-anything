@@ -89,6 +89,6 @@ assets/update.afphoto
 .idea/vagrant.xml
 .idea/vcs.xml
 .idea/inspectionProfiles/Project_Default.xml
-*.lock
 tests.txt
 .ddev/config.yaml
+dist/

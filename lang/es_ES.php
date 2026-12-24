@@ -104,6 +104,8 @@ return [
 
         'difference_subtitle' => 'Diferencia de tiempo entre %s y %s',
         'until_subtitle' => '%s faltantes hasta el %s',
+        'zone_subtitle' => '%s (%s)',
+        'zone_from_subtitle' => '%s, desde %s',
         'notvalid_subtitle' => 'Ingresa una fecha válida',
         'format_subtitle' => 'Formato %s',
         'cmd' => 'Presiona enter para copiar el valor al clipboard',
@@ -156,6 +158,7 @@ return [
         'ft2' => 'Pie Cuadrado',
         'mi2' => 'Milla Cuadrado',
         'ha'  => 'Hectarea',
+        'ac'  => 'Acre',
 
         'volume'  => 'Volumen',
         'l'   => 'Litro',
@@ -163,6 +166,11 @@ return [
         'm3'  => 'Metro Cubico',
         'pt'  => 'Punto Tipográfico',
         'gal' => 'Galón',
+        'cup' => 'Taza',
+        'ukcup' => 'Taza UK',
+        'mcup' => 'Taza métrica',
+        'tbsp' => 'Cucharada',
+        'tsp' => 'Cucharadita',
 
         'weight' => 'Peso',
         'kg' => 'Kilogramo',
@@ -405,6 +413,7 @@ return [
         'alt' => 'Presiona enter para copiar el valor de 1 al clipboard',
         'fetch_error' => 'Error al importar la información de cambio',
         'nofixerapikey_title' => 'Debes de configurar la API key de Fixer',
+        'rate_unavailable' => 'Tipo de cambio no disponible para %s',
         'fixer_key_rejected' => 'Fixer rechazó la API key, revísala en la configuración del workflow',
         'updating_rates' => 'Actualizando tasas de cambio...',
     ],
@@ -417,5 +426,23 @@ return [
         'nosymbol_title' => 'La crypto moneda no está disponible, revisa la documentación.',
         'updating_rates' => 'Actualizando tasas de cambio...',
     ],
-    'color' => []
+    'color' => [
+        'notvalid_subtitle' => 'Ingresa un color como #336699, rgb(51, 102, 153) o un nombre CSS',
+        'format_subtitle' => '%s - presiona enter para copiarlo',
+    ],
+    'numbers' => [
+        'number' => 'Número',
+        'base_16' => 'Hexadecimal',
+        'base_10' => 'Decimal',
+        'base_8' => 'Octal',
+        'base_2' => 'Binario',
+        'thousand' => 'mil',
+        'million' => 'millones',
+        'billion' => 'mil millones',
+        'trillion' => 'billones',
+        'lakh' => 'lakh',
+        'crore' => 'crore',
+        'too_large' => 'El número es demasiado grande',
+        'cmd' => 'Presiona enter para copiar el valor sin prefijo ni formato',
+    ],
 ];

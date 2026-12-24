@@ -268,12 +268,13 @@ class Currency extends CalculateAnything implements CalculatorInterface
 
         $data['converted'] = [];
         if (
-            $data['amount'] <= 0 ||
-            (!empty($data['to']['currency']) && count($data['to']['currency']) === 1 && $data['from'] == $data['to']['currency'][0])
+            empty($data['to']['crypto']) &&
+            !empty($data['to']['currency']) && count($data['to']['currency']) === 1 && $data['from'] == $data['to']['currency'][0]
         ) {
             $_to = $data['to']['currency'][0];
+            $_total = $this->formatNumber($data['amount'], $this->getSetting('currency_decimals', 2));
             $data['converted'][$_to . '_currency'] = [
-                'total' => ['value' => $data['amount'], 'formatted' => "{$data['amount']} $_to"],
+                'total' => ['value' => $_total, 'formatted' => "{$_total} $_to"],
                 'single' => ['value' => 1, 'formatted' => "1 {$data['from']} = 1 $_to"],
                 'symbol' => $_to,
                 'icon' => 'flags/' . $_to . '.png',
@@ -354,12 +355,12 @@ class Currency extends CalculateAnything implements CalculatorInterface
                 'mods' => [
                     'cmd' => [
                         'valid' => true,
-                        'arg' => $this->cleanupNumber($total['value']),
+                        'arg' => $this->unformatNumber($total['value']),
                         'subtitle' => $this->lang['cmd'],
                     ],
                     'alt' => [
                         'valid' => true,
-                        'arg' => $this->cleanupNumber($single['value']),
+                        'arg' => $this->unformatNumber($single['value']),
                         'subtitle' => $this->lang['alt'],
                     ],
                 ]
@@ -430,22 +431,21 @@ class Currency extends CalculateAnything implements CalculatorInterface
                 if (!empty($crypto_conversion)) {
                     $total = 0;
                     $single = 0;
-                    $_amount = $amount;
 
                     // crypto prices are always returned in USD
                     $crypto_price = $crypto_conversion['price'];
 
                     if ($from === 'USD') {
                         $total = $amount / $crypto_price;
-                        $single = 1000 / $crypto_price;
+                        $single = 1 / $crypto_price;
                     } else {
-                        // convert to USD first
+                        // convert to USD first, without overwriting $amount
+                        // which is still needed for the next target
                         self::$display_updating_message = false;
                         $conversion = $this->exchangeConversion($amount, $from, 'USD');
-                        if (!empty($conversion)) {
-                            $amount = $conversion['total'];
-                            $total = $amount / $crypto_price;
-                            $single = $total / $_amount;
+                        if (!empty($conversion) && empty($conversion['error'])) {
+                            $total = $conversion['total'] / $crypto_price;
+                            $single = $conversion['single'] / $crypto_price;
                         }
                     }
 
@@ -511,6 +511,17 @@ class Currency extends CalculateAnything implements CalculatorInterface
 
         $base = $exchange['base'];
         $rates = $exchange['rates'];
+
+        foreach ([$from, $to, $base] as $code) {
+            if (empty($rates[$code])) {
+                return [
+                    'total' => '',
+                    'single' => '',
+                    'error' => sprintf($this->lang['rate_unavailable'], $code),
+                    'reload' => false,
+                ];
+            }
+        }
         $default_base_currency = $rates[$base];
 
         $new_base_currency = $rates[$from]; //from currency

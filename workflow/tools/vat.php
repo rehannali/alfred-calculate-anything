@@ -36,7 +36,6 @@ class Vat extends CalculateAnything implements CalculatorInterface
     public function shouldProcess(int $strlenght = 0)
     {
         $query = trim($this->query);
-        $query = str_replace(',', '', $query);
 
         if ($strlenght < 4) {
             return false;
@@ -50,7 +49,7 @@ class Vat extends CalculateAnything implements CalculatorInterface
         $stopwords = '(' . $stopwords . ')';
         $word = strtolower($this->lang['vat']);
 
-        preg_match('/^(\d*\.?\d*) ?' . $stopwords . ' ?' . $word . '$/i', $query, $matches);
+        preg_match('/^(\d[\d.,]*) ?' . $stopwords . ' ?' . $word . '$/i', $query, $matches);
 
         if (empty($matches)) {
             return false;
@@ -122,20 +121,20 @@ class Vat extends CalculateAnything implements CalculatorInterface
         $percent = (float) $percent;
         $amount = $this->cleanupNumber($query);
 
-        $result = ($percent / 100) * $amount;
-        //$result = (fmod($result, 1) !== 0.00 ? bcdiv($result, 1, 2) : $result);
-        $result = (fmod($result, 1) !== 0.00 ? bcdiv($result, 1, 3) : $result);
+        // VAT is money, round to the currency decimals (bcdiv truncated
+        // to 3 decimals, showing 160.080, and required bcmath)
+        $decimals = (int) $this->getSetting('currency_decimals', 2);
+        $result = round(($percent / 100) * $amount, $decimals);
 
         if ($result && $result > 0) {
             $processed = true;
-            $plusvat = $amount + $result;
-            //$minusvat = $amount / ((float) "1.$percent");
-            $minusvat = $amount / (1 + ($percent / 100));
+            $plusvat = round($amount + $result, $decimals);
+            $minusvat = round($amount / (1 + ($percent / 100)), $decimals);
             $lang = $this->lang;
 
-            $result = $this->formatNumber($result);
-            $plusvat = $this->formatNumber($plusvat, -1, true);
-            $minusvat = $this->formatNumber($minusvat, -1, true);
+            $result = $this->formatNumber($result, $decimals);
+            $plusvat = $this->formatNumber($plusvat, $decimals);
+            $minusvat = $this->formatNumber($minusvat, $decimals);
             $amount = $this->formatNumber($amount);
 
             $processed = [
@@ -192,7 +191,7 @@ class Vat extends CalculateAnything implements CalculatorInterface
                 'mods' => [
                     'cmd' => [
                         'valid' => true,
-                        'arg' => $this->cleanupNumber($value['value']),
+                        'arg' => $this->unformatNumber($value['value']),
                         'subtitle' => $this->lang['cmd'],
                     ]
                 ]

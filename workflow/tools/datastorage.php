@@ -156,7 +156,7 @@ class DataStorage extends CalculateAnything implements CalculatorInterface
                 'mods' => [
                     'cmd' => [
                         'valid' => true,
-                        'arg' => $this->cleanupNumber($value),
+                        'arg' => $this->unformatNumber($value),
                         'subtitle' => $this->lang['cmd'],
                     ]
                 ],

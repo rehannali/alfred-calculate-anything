@@ -103,6 +103,19 @@ return [
         'lbs' => 'lb',
         'fluid ounces' => 'floz',
         'fluid ounce' => 'floz',
+        'koppar' => 'cup',
+        'kopp' => 'cup',
+        'matskedar' => 'tbsp',
+        'matsked' => 'tbsp',
+        'msk' => 'tbsp',
+        'teskedar' => 'tsp',
+        'tesked' => 'tsp',
+        'tsk' => 'tsp',
+        'tunnland' => 'ac',
+        'hektar' => 'ha',
+        'kvadratmeter' => 'm2',
+        'kvm' => 'm2',
+        'kvadratfot' => 'ft2',
         'flytande pund' => 'floz',
         'us floz' => 'floz',
         'us-floz' => 'floz',
@@ -193,7 +206,10 @@ return [
         'arbetsdag' => 'weekdays',
         'veckodagar' => 'weekdays',
         'veckodag' => 'weekdays',
+        'nu' => 'now',
+        'igar' => '-1 day',
         'tills' => ['until'],
+        'till' => ['until'],
         'mellan' => ['between'],
         'början av' => ['start of'],
         'starten av' => ['start of'],
@@ -292,5 +308,9 @@ return [
         'moms' => 'VAT',
 
         'stop_words' => ['av','i'],
-    ]
+    ],
+    'color' => [
+
+        'stop_words' => ['till', '=', 'i', 'som'],
+    ],
 ];

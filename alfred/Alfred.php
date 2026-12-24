@@ -219,7 +219,8 @@ function getVariableAsString($key, $default = null, $separator = ',')
  */
 function getArgument($args, $key, $default = null, $trim_whitespace = 1)
 {
-    if (is_array($args) && isset($args[$key]) && !empty($args[$key])) {
+    // "0" is a valid value, for example the amount in "0 btc to usd"
+    if (is_array($args) && isset($args[$key]) && $args[$key] !== '') {
         return ($trim_whitespace ? trim($args[$key]) : $args[$key]);
     }
     if (!is_null($default)) {
@@ -598,11 +599,22 @@ function loadTranslationsFile($lang)
 {
     //$path = getenv('PWD') ? getenv('PWD') : getcwd();
     $file = workflowDir('/lang/' . $lang . '.php');
-    if (file_exists($file)) {
-        $data = include $file;
-        return $data;
+    if (!file_exists($file)) {
+        return false;
     }
-    return false;
+
+    $data = include $file;
+
+    // Strings missing in a translation fall back to english
+    $english = workflowDir('/lang/en_EN.php');
+    if ($lang !== 'en_EN' && is_array($data) && file_exists($english)) {
+        $base = include $english;
+        if (is_array($base)) {
+            $data = array_replace_recursive($base, $data);
+        }
+    }
+
+    return $data;
 }
 
 /**
