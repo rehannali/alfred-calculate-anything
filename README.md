@@ -490,8 +490,11 @@ Open Alfred, type `12px` and you'll see the value converted to em, rem and pt. I
 Given its less frequently used, time conversions require the use of the keyword **time**.
 
 ```sql
-# converts the timestamp to a regular date
+# converts the timestamp to a regular date, in seconds, milliseconds,
+# microseconds or nanoseconds (detected by the number of digits)
 - time 1577836800
+- time 1577836800123
+- time 1577836800.5
 
 # gives you the time from now plus 15 days
 - time +15 days
@@ -555,7 +558,8 @@ Timezones can be abbreviations like `PST`, `EST`, `CET` or `IST`, which follow t
 The following options are available.  Simply launch Alfred, type `ca` and select any of the options below. [View the configuration section for more info](#configuration).
 
 - **Set base timezone** Base time zone used to calculate dates in your time zone, search and select your zone from the list and press Return to save it. When no zone is selected the timezone of your Mac is used.
-- **Add date format** Configure a new date format so the date is displayed the way you want, for example **j F, Y, g:i:s a** ([more information about available values for date](https://www.php.net/manual/en/function.date.php))
+- **Date format** Select how dates are displayed in every time result, for example **Thursday, 31 December 2026, 6:30 pm** (the default), **Thu, 31 Dec 2026, 18:30**, **31/12/2026 18:30** or **2026-12-31 18:30:00**.
+- **Custom date format** Select **Custom** in Date format and enter your own format, for example **l, j F Y, g:i a** ([available characters](https://www.php.net/manual/en/datetime.format.php)). Escape text with a backslash (`j \d\e F`) and add several formats separated by a pipe to show each of them (`j F Y | Y-m-d H:i`).
 
 ## VAT (Value Added Tax)
 
@@ -611,7 +615,14 @@ Convert between number bases, number scales and the Indian numbering system.
 - 3 billion to crore
 ```
 
-Results can be displayed with Indian digit grouping (12,34,567.89) by selecting it in the number output format option.
+Results can be displayed with Indian digit grouping (12,34,567.89) by selecting it in the number output format option. With that option, typing a number from one lakh up shows it in both systems, and a number typed with Indian grouping is always converted:
+
+```sql
+- 1234567     -> 12,34,567 | 1,234,567 | 12.34567 lakh | 1.234567 million
+- 12,34,567   -> 12,34,567 | 1,234,567 | ...
+```
+
+Simple math like `1000 * 2000` is answered by Alfred's own calculator, which uses its own number format.
 
 ## Languages
 

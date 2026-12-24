@@ -467,6 +467,8 @@ return [
         'trillion' => 'trillion',
         'lakh' => 'lakh',
         'crore' => 'crore',
+        'indian' => 'Indian numbering',
+        'international' => 'International numbering',
         'too_large' => 'The number is too large',
         'cmd' => 'Action this item to copy the value without prefix or format',
     ],

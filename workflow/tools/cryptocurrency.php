@@ -301,6 +301,10 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
             $converted['crypto'] = [];
             foreach ($to_crypto as $crypto) {
                 $conversion = $this->cryptoConversion($amount, $from, $crypto);
+                // a symbol that is also a currency (PKR) may have no crypto rate
+                if (empty($conversion)) {
+                    continue;
+                }
                 if (!empty($conversion['error'])) {
                     $converted['error'] = $conversion['error'];
                 }

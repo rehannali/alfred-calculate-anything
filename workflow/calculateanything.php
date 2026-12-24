@@ -26,6 +26,7 @@ class CalculateAnything
     protected static $dataStorageCalculator;
     protected static $colorCalculator;
     protected static $settings;
+    const DEFAULT_DATE_FORMAT = 'l, j F Y, g:i a';
     protected static $updater;
     protected static $_query;
     protected static $settingsArgs = [
@@ -64,6 +65,7 @@ class CalculateAnything
         'datastorage_force_binary',
         'vat_value',
         'date_format',
+        'date_format_preset',
         'pixels_base',
     ];
 
@@ -511,14 +513,11 @@ class CalculateAnything
             if (!empty($new_settings['pixels_base'])) {
                 $settings['base_pixels'] = $new_settings['pixels_base'];
             }
-            if (
-                !empty($new_settings['date_format']) && $new_settings['date_format'] !== 'j F, Y, g:i:s a' ||
-                empty($settings['time_format'])
-            ) {
-                $settings['time_format'] = $new_settings['date_format'];
-                if (is_string($settings['time_format'])) {
-                    $settings['time_format'] = explode('|', $new_settings['date_format']);
-                }
+            $date_formats = $this->dateFormats();
+            if ($date_formats) {
+                $settings['time_format'] = $date_formats;
+            } elseif (empty($settings['time_format'])) {
+                $settings['time_format'] = [self::DEFAULT_DATE_FORMAT];
             }
             if (!empty($new_settings['number_output_format'])) {
                 $settings['number_output_format'] = $new_settings['number_output_format'];
@@ -531,6 +530,31 @@ class CalculateAnything
         return $settings;
     }
 
+
+
+    /**
+     * Date formats
+     * the preset selected in the configuration, or the
+     * custom date format when "Custom" is selected
+     *
+     * @return array empty when nothing is configured
+     */
+    private function dateFormats()
+    {
+        $preset = getenv('date_format_preset');
+        if ($preset !== false && $preset !== '' && $preset !== 'custom') {
+            return [$preset];
+        }
+
+        // Read the raw value, the variable helpers strip backslashes and
+        // replace ~, both are valid in date formats: j \d\e F
+        $custom = getenv('date_format');
+        if ($custom === false || trim($custom) === '') {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode('|', $custom)), 'strlen'));
+    }
 
 
     /**
@@ -944,10 +968,15 @@ class CalculateAnything
             $integer = rtrim(str_replace('.', '', $mantissa), '0');
             $integer = str_pad($integer, (int) $exponent + 1, '0');
             $formatted = ($number < 0 ? '-' : '') . strrev(implode($thousands_sep, str_split(strrev($integer), 3)));
+            if ($indian_grouping) {
+                $grouped = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', substr($integer, 0, -3)) . ',' . substr($integer, -3);
+                $formatted = ($number < 0 ? '-' : '') . $grouped;
+            }
         }
 
         // Indian numbering groups by two after the first thousand: 12,34,567
-        if ($indian_grouping) {
+        // (numbers from 1e15 are grouped above without float noise)
+        if ($indian_grouping && abs($number) < 1e15) {
             $parts = explode('.', number_format($number, $decimals, '.', ''));
             $sign = str_starts_with($parts[0], '-') ? '-' : '';
             $int = ltrim($parts[0], '-');

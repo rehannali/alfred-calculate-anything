@@ -441,6 +441,8 @@ return [
         'trillion' => 'biljoen',
         'lakh' => 'lakh',
         'crore' => 'crore',
+        'indian' => 'Indiase notatie',
+        'international' => 'Internationale notatie',
         'too_large' => 'Het getal is te groot',
         'cmd' => 'Kopieer de waarde zonder voorvoegsel of opmaak',
     ],

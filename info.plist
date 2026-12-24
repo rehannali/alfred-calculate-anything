@@ -3780,18 +3780,68 @@ If you need help please do not hesitate to open an issue filling all the questio
 			<key>config</key>
 			<dict>
 				<key>default</key>
-				<string>j F, Y, g:i:s a</string>
+				<string>l, j F Y, g:i a</string>
+				<key>pairs</key>
+				<array>
+					<array>
+						<string>Thursday, 31 December 2026, 6:30 pm</string>
+						<string>l, j F Y, g:i a</string>
+					</array>
+					<array>
+						<string>Thu, 31 Dec 2026, 18:30</string>
+						<string>D, j M Y, H:i</string>
+					</array>
+					<array>
+						<string>Thursday, December 31, 2026, 6:30 pm</string>
+						<string>l, F j, Y, g:i a</string>
+					</array>
+					<array>
+						<string>31 December 2026, 6:30:00 pm</string>
+						<string>j F Y, g:i:s a</string>
+					</array>
+					<array>
+						<string>31/12/2026 18:30</string>
+						<string>d/m/Y H:i</string>
+					</array>
+					<array>
+						<string>12/31/2026 6:30 pm</string>
+						<string>m/d/Y g:i a</string>
+					</array>
+					<array>
+						<string>2026-12-31 18:30:00</string>
+						<string>Y-m-d H:i:s</string>
+					</array>
+					<array>
+						<string>Custom (enter it in Custom date format)</string>
+						<string>custom</string>
+					</array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>Format of dates in time results. Select Custom to use your own format from Custom date format</string>
+			<key>label</key>
+			<string>Date format</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>date_format_preset</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
 				<key>placeholder</key>
-				<string>j F, Y, g:i:s a</string>
+				<string>l, j F Y, g:i a</string>
 				<key>required</key>
 				<false/>
 				<key>trim</key>
 				<true/>
 			</dict>
 			<key>description</key>
-			<string>Add date format so date is formatted the way you need for example: j F, Y, g:i:s You can add multiple formats separating them with a pipe for example: j F, Y, g:i:s | Y F j</string>
+			<string>Used when Date format is set to Custom. Uses PHP date characters, for example: l, j F Y, g:i a. Add several formats separated by a pipe to show each of them: j F Y | Y-m-d H:i</string>
 			<key>label</key>
-			<string>Add date format</string>
+			<string>Custom date format</string>
 			<key>type</key>
 			<string>textfield</string>
 			<key>variable</key>
@@ -3841,7 +3891,7 @@ If you need help please do not hesitate to open an issue filling all the questio
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>4.1.0</string>
+	<string>4.2.0</string>
 	<key>webaddress</key>
 	<string>https://github.com/biati-digital/alfred-calculate-anything</string>
 </dict>

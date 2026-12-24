@@ -1,5 +1,25 @@
 # Changelog
 
+### v4.2.0
+
+New:
+
+- Date format menu with presets that apply to every time result, the default shows the day of the week (Thursday, 31 December 2026, 6:30 pm). Select Custom to use your own format from Custom date format
+- Timestamps in milliseconds, microseconds and nanoseconds are detected by their number of digits (`time 1577836800123`), decimal seconds are accepted and results also show the timestamp in milliseconds
+- With the Indian number format, typing a number from one lakh up (`1234567`) shows it in Indian and international grouping, lakh/crore and million/billion; numbers typed with Indian grouping (`12,34,567`) are always converted
+
+Fixed:
+
+- Custom date formats lost backslash escapes (`j \d\e F`) and `~`
+- `time 0` showed the current time instead of the unix epoch
+- Numbers from 10^15 ignored the Indian grouping
+- Conversions to a symbol that is both a currency and a cryptocurrency (`1 btc to pkr`) added an empty result
+
+Changed:
+
+- If you used a custom date format, select Custom in the new Date format menu to keep using it
+- CI also runs on PHP 8.6 and fails on PHP warnings and deprecations from the workflow code
+
 ### v4.1.0
 
 New:

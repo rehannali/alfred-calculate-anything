@@ -108,6 +108,20 @@ class Numbers extends CalculateAnything implements CalculatorInterface
         $bases = implode('|', array_keys($this->bases()));
         $scales = implode('|', array_keys($this->scales()));
 
+        // A plain number: 1234567 or 12,34,567, shown in Indian and
+        // international grouping. Only from 1,00,000 where both differ,
+        // when the Indian format is selected or the input uses it
+        $comma_decimals = $this->getSetting('decimal_separator', 'dot') === 'comma';
+        if (preg_match('/^\d{1,3}(?:,?\d{2,3})*(?:\.\d+)?$/', $query) && !($comma_decimals && preg_match('/[.,]/', $query))) {
+            $indian_input = (bool) preg_match('/^\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d+)?$/', $query);
+            $indian_output = $this->getSetting('number_output_format', 'comma_dot') === 'indian';
+            $digits = str_replace(',', '', $query);
+            if ((float) $digits >= 1e5 && ($indian_input || $indian_output)) {
+                return ['type' => 'plain', 'value' => $digits];
+            }
+            return false;
+        }
+
         // 0xff, 0b1010, 0o17 with an optional target base
         if (preg_match('/^(0x[0-9a-f]+|0b[01]+|0o[0-7]+)(?: (?:' . $stop . ' )?(' . $bases . '))?$/', $query, $m)) {
             return ['type' => 'base', 'value' => $m[1], 'to' => isset($m[2]) ? $m[2] : ''];
@@ -138,11 +152,54 @@ class Numbers extends CalculateAnything implements CalculatorInterface
             return false;
         }
 
+        if ($this->parsed['type'] === 'plain') {
+            return $this->output($this->convertPlain($this->parsed['value']));
+        }
+
         if ($this->parsed['type'] === 'base') {
             return $this->output($this->convertBase($this->parsed['value'], $this->parsed['to']));
         }
 
         return $this->output($this->convertScale($this->parsed));
+    }
+
+
+    /**
+     * Plain number in both numbering systems
+     * 1234567 = 12,34,567 = 1,234,567 = 12.35 lakh = 1.23 million
+     *
+     * @param string $digits
+     * @return array
+     */
+    private function convertPlain($digits)
+    {
+        $parts = explode('.', $digits);
+        $integer = ltrim($parts[0], '0') ?: '0';
+        $fraction = isset($parts[1]) ? '.' . $parts[1] : '';
+
+        $international = preg_replace('/\B(?=(\d{3})+(?!\d))/', ',', $integer) . $fraction;
+        $indian = strlen($integer) > 3
+            ? preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', substr($integer, 0, -3)) . ',' . substr($integer, -3) . $fraction
+            : $integer . $fraction;
+
+        $plain = $integer . $fraction;
+        $results = [
+            ['title' => $indian, 'value' => $plain, 'subtitle' => $this->lang['indian']],
+            ['title' => $international, 'value' => $plain, 'subtitle' => $this->lang['international']],
+        ];
+
+        $number = (float) $digits;
+        $scales = $this->scales();
+        foreach ([['crore', 'lakh'], ['trillion', 'billion', 'million']] as $system) {
+            foreach ($system as $scale) {
+                if ($number >= $scales[$scale]) {
+                    $results[] = $this->scaleResult($number, $scale);
+                    break;
+                }
+            }
+        }
+
+        return $results;
     }
 
 
