@@ -1,13 +1,10 @@
 name: Release
 
 # Releases are only made from master with this workflow: Actions > Release >
-# Run workflow, and type the version from info.plist to confirm it.
+# Run workflow. The version is read from info.plist, the run stops when
+# that version is already released.
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: Version to release, must match the version in info.plist
-        required: true
 
 permissions:
   contents: read
@@ -18,7 +15,7 @@ concurrency:
 
 jobs:
   release:
-    name: Release ${{ inputs.version }}
+    name: Release
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -41,16 +38,11 @@ jobs:
           coverage: none
 
       - name: Check version, tag and changelog
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
         run: |
           VERSION=$(python3 -c "import plistlib; print(plistlib.load(open('info.plist', 'rb'))['version'])")
-          if [ "$INPUT_VERSION" != "$VERSION" ]; then
-            echo "::error::Requested $INPUT_VERSION but info.plist is $VERSION, bump the version on master first"
-            exit 1
-          fi
+          echo "Version in info.plist: $VERSION"
           if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
-            echo "::error::Tag $VERSION already exists"
+            echo "::error::Version $VERSION is already released, bump the version in info.plist on master first"
             exit 1
           fi
           python3 - "$VERSION" > release-notes.md <<'PY'
