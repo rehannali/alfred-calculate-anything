@@ -746,9 +746,9 @@ GitHub Actions lints the code and runs the suite, which also fails on PHP warnin
 Releases are made only by GitHub Actions and only from `master`:
 
 1. On master, bump `version` in `info.plist` and add a `### vX.Y.Z` entry to `CHANGELOG.md`
-2. Run **Actions > Release > Run workflow** on master and enter the same version
+2. Run **Actions > Release > Run workflow** on master
 
-The workflow checks the version and changelog, runs the tests, builds the workflow and publishes the release with the changelog entry as notes.
+The workflow reads the version from `info.plist` and stops when that version is already released or has no changelog entry. Otherwise it runs the tests, builds the workflow and publishes the release with the changelog entry as notes.
 
 ## Changelog
 
