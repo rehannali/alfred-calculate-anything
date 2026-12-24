@@ -240,4 +240,11 @@ return [
     ['query' => '999999999999999 km to m', 'expect' => ['999,999,999,999,999,000 m']],
     ['query' => '3e25 m to km', 'expect' => ['30,000,000,000,000,000,000,000 km']],
     ['query' => '1.005 + 0%', 'expect' => ['1.005']],
+
+    // Updates
+    ['query' => '100 usd', 'update' => '99.0.0', 'expect' => ['100 USD', 'A new update of this workflow is available: 99.0.0'], 'count' => 2],
+    ['query' => '100 usd', 'update' => '4.2.0', 'expect' => ['100 USD'], 'count' => 1],
+    ['query' => '100 usd', 'update' => '99.0.0', 'env' => ['check_updates' => '0'], 'count' => 1],
+    ['query' => '100 usd', 'update' => '99.0.0', 'env' => ['language' => 'es_ES'], 'expect' => [1 => 'Hay una actualización disponible: 99.0.0']],
+    ['query' => 'hello world', 'update' => '99.0.0', 'none' => true],
 ];

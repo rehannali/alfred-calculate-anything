@@ -37,6 +37,10 @@ It requires PHP 8.1 or later with the `curl`, `mbstring`, `iconv` and `intl` ext
 
 When a required extension is missing, the workflow shows which one instead of failing silently.
 
+### Updates
+
+The workflow checks this repository for a new release once a day, in the background. When one is available, it is offered below your results: press Return and Alfred opens its update dialog, your configuration is kept. Update checks can be turned off with **Check for updates** in the configuration.
+
 ## Configuration
 
 The workflow can be configured using the new workflow configuration panel included in ALfred 5.
