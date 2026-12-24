@@ -630,6 +630,28 @@ Results can be displayed with Indian digit grouping (12,34,567.89) by selecting 
 
 Simple math like `1000 * 2000` is answered by Alfred's own calculator, which uses its own number format.
 
+## Scientific Functions
+
+Type a function followed by its value, with or without parentheses. Expressions that start with a number work too when they use a function, a power, a factorial or a constant; plain arithmetic like `100 * 2` is answered by Alfred's own calculator.
+
+```sql
+- sin 30
+- cos(60)
+- tan 45°
+- asin 0.5
+- sin(pi/6) rad
+- sqrt 16 + 2
+- log 1000, log2 1024, log(8, 2), ln e
+- 2^10
+- 5!
+- 2pi
+- 10 + sqrt(16)
+```
+
+Available functions: sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, asinh, acosh, atanh, log, log2, log10, ln, exp, sqrt, cbrt, root, pow, abs, ceil, floor, round, trunc, rint, near, sign, dtor, rtod, min and max. Constants: pi (π), tau and e.
+
+Trigonometry uses degrees by default, change it with **Angle unit** in the configuration or add `deg`, `°` or `rad` to a query. Results of trigonometric functions also show the value in the other unit.
+
 ## Languages
 
 This is a list of available languages:

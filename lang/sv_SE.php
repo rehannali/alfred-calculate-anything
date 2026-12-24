@@ -449,4 +449,15 @@ return [
         'too_large' => 'Talet är för stort',
         'cmd' => 'Kopiera värdet utan prefix eller format',
     ],
+    'scientific' => [
+        'invalid' => 'Ange ett giltigt uttryck, till exempel sin 30 eller sqrt(16)',
+        'not_real' => 'Resultatet är inte ett reellt tal',
+        'infinite' => 'Resultatet är för stort',
+        'division_zero' => 'Division med noll',
+        'undefined' => 'Odefinierat',
+        'factorial' => 'Fakultet kräver ett positivt heltal',
+        'degrees' => 'grader',
+        'radians' => 'radianer',
+        'cmd' => 'Kopiera värdet utan format',
+    ],
 ];
