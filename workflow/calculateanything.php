@@ -12,6 +12,7 @@ use Workflow\Tools\Time;
 use Workflow\Tools\DataStorage;
 use Workflow\Tools\Color;
 use Workflow\Tools\Numbers;
+use Workflow\Tools\Scientific;
 
 class CalculateAnything
 {
@@ -66,6 +67,7 @@ class CalculateAnything
         'vat_value',
         'date_format',
         'date_format_preset',
+        'angle_unit',
         'pixels_base',
     ];
 
@@ -100,7 +102,9 @@ class CalculateAnything
         // For all calculators that do not require a keyword
         // the passed query must have at least 3 characters
         // being the first one a number
-        if ($lenght < 3 || ($query[0] !== '-' && !is_numeric($query[0])) || ($query[0] === '-' && !is_numeric($query[1]))) {
+        // short queries are ignored, except factorials like 5!
+        $too_short = $lenght < 3 && !preg_match('/^\d+!$/', $query);
+        if ($too_short || ($query[0] !== '-' && !is_numeric($query[0])) || ($query[0] === '-' && !is_numeric($query[1]))) {
             return false;
         }
 
@@ -147,6 +151,12 @@ class CalculateAnything
         $numbers = new Numbers($query);
         if ($numbers->shouldProcess($lenght)) {
             return $numbers->processQuery();
+        }
+
+        // Math with functions, powers or constants: 2^10, 5!, 2pi, 10 + sqrt(16)
+        $scientific = new Scientific($query);
+        if ($scientific->shouldProcess($lenght)) {
+            return $scientific->processQuery();
         }
 
         // Amount suffixes before a currency: 10M EUR in USD, 2.5k usd
@@ -268,6 +278,19 @@ class CalculateAnything
         $data = $timeCalculator->processQuery();
 
         return $data;
+    }
+
+
+    /**
+     * Process Math
+     * expressions that start with a function: sin 30, sqrt(16)
+     *
+     * @return array|bool
+     */
+    public function processMath()
+    {
+        $calculator = new Scientific(self::$_query);
+        return $calculator->processQuery();
     }
 
 
@@ -518,6 +541,9 @@ class CalculateAnything
                 $settings['time_format'] = $date_formats;
             } elseif (empty($settings['time_format'])) {
                 $settings['time_format'] = [self::DEFAULT_DATE_FORMAT];
+            }
+            if (!empty($new_settings['angle_unit'])) {
+                $settings['angle_unit'] = $new_settings['angle_unit'];
             }
             if (!empty($new_settings['number_output_format'])) {
                 $settings['number_output_format'] = $new_settings['number_output_format'];

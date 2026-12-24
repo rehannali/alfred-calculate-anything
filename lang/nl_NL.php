@@ -446,4 +446,15 @@ return [
         'too_large' => 'Het getal is te groot',
         'cmd' => 'Kopieer de waarde zonder voorvoegsel of opmaak',
     ],
+    'scientific' => [
+        'invalid' => 'Voer een geldige uitdrukking in, bijvoorbeeld sin 30 of sqrt(16)',
+        'not_real' => 'Het resultaat is geen reëel getal',
+        'infinite' => 'Het resultaat is te groot',
+        'division_zero' => 'Deling door nul',
+        'undefined' => 'Ongedefinieerd',
+        'factorial' => 'Faculteit vereist een positief geheel getal',
+        'degrees' => 'graden',
+        'radians' => 'radialen',
+        'cmd' => 'Kopieer de waarde zonder opmaak',
+    ],
 ];

@@ -46,6 +46,9 @@ switch ($action) {
     case 'color':
         $processed = $calculate->processColor();
         break;
+    case 'math':
+        $processed = $calculate->processMath();
+        break;
     default:
         $processed = $calculate->processQuery();
 }

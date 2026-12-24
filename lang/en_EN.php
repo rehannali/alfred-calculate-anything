@@ -472,4 +472,15 @@ return [
         'too_large' => 'The number is too large',
         'cmd' => 'Action this item to copy the value without prefix or format',
     ],
+    'scientific' => [
+        'invalid' => 'Enter a valid expression, for example sin 30 or sqrt(16)',
+        'not_real' => 'The result is not a real number',
+        'infinite' => 'The result is too large',
+        'division_zero' => 'Division by zero',
+        'undefined' => 'Undefined',
+        'factorial' => 'Factorial needs a whole positive number',
+        'degrees' => 'degrees',
+        'radians' => 'radians',
+        'cmd' => 'Action this item to copy the value without format',
+    ],
 ];

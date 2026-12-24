@@ -447,4 +447,15 @@ return [
         'too_large' => 'El número es demasiado grande',
         'cmd' => 'Presiona enter para copiar el valor sin prefijo ni formato',
     ],
+    'scientific' => [
+        'invalid' => 'Ingresa una expresión válida, por ejemplo sin 30 o sqrt(16)',
+        'not_real' => 'El resultado no es un número real',
+        'infinite' => 'El resultado es demasiado grande',
+        'division_zero' => 'División entre cero',
+        'undefined' => 'Indefinido',
+        'factorial' => 'El factorial necesita un número entero positivo',
+        'degrees' => 'grados',
+        'radians' => 'radianes',
+        'cmd' => 'Presiona enter para copiar el valor sin formato',
+    ],
 ];
