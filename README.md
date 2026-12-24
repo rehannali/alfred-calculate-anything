@@ -731,25 +731,6 @@ For currency, percentage and unit conversions, Calculate Anything will only proc
 
 The workflow stores information about currency and cryptocurrency rates, to clear the cache open alfred and type `_caclear`
 
-## Development
-
-The test suite runs every calculator through `process.php` like Alfred does, using fixture exchange rates so no API is called:
-
-```sh
-composer install
-php tests/run.php            # all cases
-php tests/run.php currency   # only cases matching a word
-```
-
-GitHub Actions lints the code and runs the suite, which also fails on PHP warnings and deprecations from the workflow code, on PHP 8.1 to 8.6 for every push and pull request, then builds the workflow. To build `Calculate.Anything.alfredworkflow` locally run `bin/build.sh`.
-
-Releases are made only by GitHub Actions and only from `master`:
-
-1. On master, bump `version` in `info.plist` and add a `### vX.Y.Z` entry to `CHANGELOG.md`
-2. Run **Actions > Release > Run workflow** on master
-
-The workflow reads the version from `info.plist` and stops when that version is already released or has no changelog entry. Otherwise it runs the tests, builds the workflow and publishes the release with the changelog entry as notes.
-
 ## Changelog
 
 The Changelog is available [here](CHANGELOG.md).
