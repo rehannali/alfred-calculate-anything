@@ -147,12 +147,16 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
 
         $data['converted'] = [];
         if (
-            $data['amount'] <= 0 ||
-            (!empty($data['to']['crypto']) && count($data['to']['crypto']) === 1 && $data['from'] === $data['to']['crypto'][0])
+            empty($data['to']['currency']) &&
+            !empty($data['to']['crypto']) && count($data['to']['crypto']) === 1 && $data['from'] === $data['to']['crypto'][0]
         ) {
-            $data['converted'][$data['to']] = [
-                'total' => ['value' => $data['amount'], 'formatted' => "{$data['amount']} {$data['to']}"],
-                'single' => ['value' => 1, 'formatted' => "1 {$data['from']} = 1 {$data['to']}"],
+            $_to = $data['to']['crypto'][0];
+            $_total = $this->formatNumber($data['amount'], $this->getSetting('crypto_decimals', 2));
+            $data['converted'][$_to] = [
+                'total' => ['value' => $_total, 'formatted' => "{$_total} {$_to}"],
+                'single' => ['value' => 1, 'formatted' => "1 {$data['from']} = 1 {$_to}"],
+                'symbol' => $_to,
+                'icon' => false,
             ];
             return $this->output($data);
         }
@@ -330,7 +334,7 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
                         if (!empty($currency_conversion['error'])) {
                             $converted['error'] = $currency_conversion['error'];
                         } else {
-                            $currency_conversion['single'] = $currency_conversion['total'] / $amount;
+                            $currency_conversion['single'] = $crypto_data['price'] * $currency_conversion['single'];
                             $converted['currency'][$currency] = $currency_conversion;
                         }
                     }
@@ -437,7 +441,7 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
 
         $amount = \Alfred\getArgument($amount_match, 1);
         $amount = trim($amount);
-        $string = str_replace($amount, '', $query);
+        $string = preg_replace('/^' . preg_quote($amount, '/') . '/', '', $query);
         $string = trim($string);
 
         preg_match('/(.*).*' . $stopwords . '(.*)/i', $string, $matches);

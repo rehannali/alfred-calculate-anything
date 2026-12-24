@@ -413,6 +413,7 @@ return [
         'alt' => 'Kopiera valutakursen till urklipp',
         'fetch_error' => 'Kunde inte hämta valutakurser',
         'nofixerapikey_title' => 'Du måste ställa in API-nyckeln för Fixer',
+        'rate_unavailable' => 'Växelkurs saknas för %s',
         'fixer_key_rejected' => 'Fixer godkände inte API-nyckeln, kontrollera den i workflowets inställningar',
         'updating_rates' => 'Updaterar valutakurser...',
     ],

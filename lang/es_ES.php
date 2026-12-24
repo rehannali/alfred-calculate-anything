@@ -411,6 +411,7 @@ return [
         'alt' => 'Presiona enter para copiar el valor de 1 al clipboard',
         'fetch_error' => 'Error al importar la información de cambio',
         'nofixerapikey_title' => 'Debes de configurar la API key de Fixer',
+        'rate_unavailable' => 'Tipo de cambio no disponible para %s',
         'fixer_key_rejected' => 'Fixer rechazó la API key, revísala en la configuración del workflow',
         'updating_rates' => 'Actualizando tasas de cambio...',
     ],

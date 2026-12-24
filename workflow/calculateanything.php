@@ -407,6 +407,7 @@ class CalculateAnything
         if (\Alfred\getAlfredVersion() >= 5) {
             $new_settings = \Alfred\getVariables(self::$settingsArgsV5);
 
+            $new_settings += ['language' => '', 'date_format' => ''];
             if (!empty($settings['language']) && $settings['language'] !== 'en_EN' && $new_settings['language'] !== 'en_EN') {
                 $settings['language'] = $new_settings['language'];
             }

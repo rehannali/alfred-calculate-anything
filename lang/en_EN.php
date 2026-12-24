@@ -412,6 +412,7 @@ return [
         'alt' => 'Action this item to copy the value of 1 to the clipboard',
         'fetch_error' => 'Unable to get currencies data',
         'nofixerapikey_title' => 'You need to configure the API key for Fixer',
+        'rate_unavailable' => 'Exchange rate not available for %s',
         'fixer_key_rejected' => 'Fixer rejected the API key, check it in the workflow configuration',
         'updating_rates' => 'Updating rates...',
     ],
