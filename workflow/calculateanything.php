@@ -778,17 +778,31 @@ class CalculateAnything
 
         // handle numbers with a lot of decimals like
         // 0.00035486302682 to bypass the decimals configured by the user
-        $data = explode('.', $number . '');
-        $decimals_in_number = end($data);
+        // small floats are cast as "1.0E-5", use plain notation with
+        // 15 significant digits so the decimals can be counted
+        $plain = (string) $number;
+        if (stripos($plain, 'e') !== false && (float) $number != 0) {
+            $exponent = (int) floor(log10(abs((float) $number)));
+            $plain = sprintf('%.' . max(0, 14 - $exponent) . 'F', (float) $number);
+            $plain = rtrim(rtrim($plain, '0'), '.');
+        }
+
+        $data = explode('.', $plain);
+        $decimals_in_number = count($data) > 1 ? end($data) : '';
         $total_decimals_in_number = strlen($decimals_in_number);
+        $max_decimals = 8;
 
         if (str_starts_with($decimals_in_number, '0')) {
-            preg_match('/^(0+)([1-9]{1,})/', $decimals_in_number, $matches);
+            preg_match('/^(0+)([1-9]\d*)/', $decimals_in_number, $matches);
             if (!empty($matches) && !empty($matches[1]) && !empty($matches[2])) {
-                if (strlen($matches[2]) > $decimals) {
-                    $decimals = strlen($matches[1]) + $decimals;
+                $leading_zeros = strlen($matches[1]);
+                // keep a few significant digits on very small numbers
+                $max_decimals = max($max_decimals, $leading_zeros + 4);
+
+                if ($decimals >= 0 && strlen($matches[2]) > $decimals) {
+                    $decimals = $leading_zeros + $decimals;
                 } else {
-                    $decimals = strlen($matches[1]) + strlen($matches[2]);
+                    $decimals = $leading_zeros + strlen($matches[2]);
                 }
             }
         }
@@ -804,8 +818,8 @@ class CalculateAnything
         if ($number > 1 && $decimals > $total_decimals_in_number) {
             $decimals = $total_decimals_in_number;
         }
-        if ($decimals > 8) {
-            $decimals = 8;
+        if ($decimals > $max_decimals) {
+            $decimals = $max_decimals;
         }
 
         return number_format($number, $decimals, $decimal_point, $thousands_sep);
