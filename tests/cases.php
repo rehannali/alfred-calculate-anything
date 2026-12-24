@@ -1,0 +1,120 @@
+<?php
+
+/**
+ * Test cases
+ *
+ * query   what the user types (after the keyword for keyword actions)
+ * action  vat, time or color for keyword based actions
+ * env     workflow settings for this case
+ * expect  exact item titles, by position
+ * match   regex for item titles, by position
+ * cmd     exact "copy without format" (cmd) argument, by position
+ * none    true when no result is expected
+ * php     extra php arguments, e.g. to disable a function
+ *
+ * Fixture rates: 1 EUR = 1.1 USD = 0.85 GBP = 310 PKR = 64 PHP
+ * Crypto: BTC 90000 USD, ETH 3000 USD, PEPE 0.00001 USD
+ */
+
+return [
+    // Currency
+    ['query' => '100 usd', 'expect' => ['100 USD']],
+    ['query' => '100 usd', 'env' => ['base_currencies' => 'PKR'], 'expect' => ['28,181.81 PKR']],
+    ['query' => '100 euros to dollars', 'expect' => ['110 USD']],
+    ['query' => '100 dollars to euros', 'expect' => ['90.90 EUR']],
+    ['query' => '100€ to £', 'expect' => ['85 GBP']],
+    ['query' => '100eur', 'env' => ['base_currencies' => 'USD, PKR'], 'expect' => ['110 USD', '31,000 PKR']],
+    ['query' => '26000php', 'expect' => ['446.87 USD']],
+    ['query' => '1000.5 usd', 'expect' => ['1,000.5 USD']],
+    ['query' => '0 usd', 'expect' => ['0 USD']],
+    ['query' => '100 usd to jpy', 'expect' => ['Exchange rate not available for JPY']],
+    ['query' => '100 usd to pkr', 'php' => ['-d', 'disable_functions=curl_init'], 'env' => ['fixtures' => 'none'], 'expect' => ['The PHP curl extension is not installed']],
+
+    // Cryptocurrency
+    ['query' => '1 btc to usd', 'expect' => ['90,000 USD']],
+    ['query' => '1 btc', 'env' => ['base_currencies' => 'USD,EUR'], 'expect' => ['90,000 USD', '81,818.18 EUR']],
+    ['query' => '1 eth to btc', 'expect' => ['0.03 BTC']],
+    ['query' => '1 btc to btc', 'expect' => ['1 BTC']],
+    ['query' => '0 btc to usd', 'expect' => ['0 USD']],
+    ['query' => '90000 usd to btc', 'expect' => ['1 BTC']],
+    ['query' => '99000 eur to btc', 'expect' => ['1.21 BTC']],
+    ['query' => '1000000 pepe to usd', 'env' => ['custom_cryptocurrencies' => 'PEPE'], 'expect' => ['10 USD']],
+    ['query' => '1 pepe to usd', 'env' => ['custom_cryptocurrencies' => 'PEPE'], 'expect' => ['0.00001 USD']],
+
+    // Units
+    ['query' => '100km to m', 'expect' => ['100,000 m']],
+    ['query' => '1 mile to km', 'expect' => ['1.609344 km']],
+    ['query' => '100c to f', 'expect' => ['212 f']],
+    ['query' => '32f to c', 'expect' => ['0 c']],
+    ['query' => '1 lb to oz', 'expect' => ['16 oz']],
+    ['query' => '100 g to oz', 'expect' => ['3.5273962 oz']],
+    ['query' => '1 day to hours', 'expect' => ['24 hours']],
+    ['query' => '0 km to m', 'expect' => ['0 m']],
+    ['query' => '4500 ft2 to m2', 'expect' => ['418.06368 m2']],
+    ['query' => '1 ha to m2', 'expect' => ['10,000 m2']],
+    ['query' => '2 acres in hectares', 'expect' => ['0.80937128 ha']],
+    ['query' => '1000 sqft to sqm', 'expect' => ['92.90304 m2']],
+    ['query' => '84 in ft', 'expect' => ['7 ft']],
+    ['query' => '90 in ft', 'expect' => ['7.5 ft', '7 ft, 6 in']],
+    ['query' => '100 in ft', 'expect' => ['8.33333333 ft', '8 ft, 4 in']],
+    ['query' => '8 ukpt to ukgal', 'expect' => ['1 ukgal']],
+    ['query' => '1 ukgal to ukpt', 'expect' => ['8 ukpt']],
+    ['query' => '2 uk pints to ml', 'expect' => ['1,136.5225 ml']],
+    ['query' => '100 ml to oz', 'expect' => ['3.38140227 floz']],
+    ['query' => '1 cup to oz', 'expect' => ['8 floz']],
+    ['query' => '2 cups to tablespoons', 'expect' => ['32 tbsp']],
+    ['query' => '1 tbsp to tsp', 'expect' => ['3 tsp']],
+    ['query' => '2 tazas a ml', 'env' => ['language' => 'es_ES'], 'expect' => ['473.176473 ml']],
+    ['query' => '1 hektar till kvm', 'env' => ['language' => 'sv_SE'], 'expect' => ['10,000 m2']],
+
+    // Data storage and px, em, rem
+    ['query' => '2gb to mb', 'expect' => ['2,000 MB']],
+    ['query' => '1tb gb', 'expect' => ['1,000 GB']],
+    ['query' => '1 gib to mb', 'expect' => ['1,073.741824 MB']],
+    ['query' => '12px to em', 'expect' => ['0.75em']],
+    ['query' => '16px', 'expect' => ['1em', '1rem', '12pt']],
+
+    // Percentages
+    ['query' => '100 + 16%', 'expect' => ['116']],
+    ['query' => '116 - 16%', 'expect' => ['97.44']],
+    ['query' => '100 - 100%', 'expect' => ['0']],
+    ['query' => '16% of 200', 'expect' => ['32']],
+    ['query' => '1,000 + 10%', 'expect' => ['1,100']],
+    ['query' => '30 % 40', 'match' => ['/^30 is 75% of 40$/']],
+    ['query' => '10,5+5%', 'env' => ['decimal_separator' => 'comma', 'number_output_format' => 'dot_comma'], 'expect' => ['11,025']],
+    ['query' => '30,5% of 100', 'env' => ['decimal_separator' => 'comma', 'number_output_format' => 'dot_comma'], 'expect' => ['30,5']],
+    ['query' => '1000.5 + 10%', 'env' => ['number_output_format' => 'dot_comma'], 'expect' => ['1.100,55']],
+
+    // Copy without format follows the output format
+    ['query' => '1000.5 + 10%', 'env' => ['number_output_format' => 'dot_comma'], 'cmd' => ['1100.55']],
+    ['query' => '1000 km to m', 'env' => ['number_output_format' => 'dot_comma'], 'expect' => ['1.000.000 m'], 'cmd' => ['1000000']],
+    ['query' => '1000 eur', 'env' => ['number_output_format' => 'space_comma'], 'expect' => ['1 100 USD'], 'cmd' => ['1100']],
+
+    // VAT
+    ['action' => 'vat', 'query' => '1000.50', 'expect' => ['VAT of 1,000.5 = 160.08', '1,000.5 plus VAT = 1,160.58', '1,000.5 minus VAT = 862.5']],
+    ['action' => 'vat', 'query' => '99.99', 'expect' => ['VAT of 99.99 = 16', '99.99 plus VAT = 115.99', '99.99 minus VAT = 86.2']],
+    ['action' => 'vat', 'query' => '1000,50', 'env' => ['decimal_separator' => 'comma', 'number_output_format' => 'dot_comma'], 'expect' => ['VAT of 1.000,5 = 160,08']],
+    ['query' => '1000.50 + vat', 'expect' => ['1,160.58']],
+    ['query' => '1160.58 - vat', 'expect' => ['1,000.5']],
+
+    // Time
+    ['action' => 'time', 'query' => '1577836800', 'expect' => ['1 January, 2020']],
+    ['action' => 'time', 'query' => '+15 days', 'match' => [1 => '/^2 weeks, 1 day$/']],
+    ['action' => 'time', 'query' => 'now plus 3 days', 'match' => [1 => '/^3 days$/']],
+    ['action' => 'time', 'query' => 'days until 31 december', 'match' => ['/^\d+ days?$/']],
+    ['action' => 'time', 'query' => 'until 31 december', 'match' => ['/^\d+ days?$/']],
+    ['action' => 'time', 'query' => 'minute until 31 december', 'match' => ['/^\d+ minutes?$/']],
+    ['action' => 'time', 'query' => 'start of 2021', 'expect' => ['1 January, 2021']],
+    ['action' => 'time', 'query' => 'end of 2021', 'expect' => ['31 December, 2021']],
+    ['action' => 'time', 'query' => '31 December, 2021 18:00:00', 'env' => ['date_format' => 'j F, Y, G:i'], 'expect' => ['31 December, 2021, 18:00']],
+    ['action' => 'time', 'query' => '31/12/2021 18:00:00', 'env' => ['date_format' => 'j F, Y, G:i'], 'expect' => ['31 December, 2021, 18:00']],
+    ['action' => 'time', 'query' => '12/31/2021', 'expect' => ['31 December, 2021']],
+    ['action' => 'time', 'query' => '25 December, 2021 - 31 December, 2021', 'expect' => ['6 days']],
+    ['action' => 'time', 'query' => 'garbage text', 'expect' => ['...']],
+    ['action' => 'time', 'query' => '1577836800', 'env' => ['timezone' => 'Asia/Karachi', 'date_format' => 'G:i'], 'expect' => ['5:00']],
+    ['action' => 'time', 'query' => 'dias hasta 31 diciembre', 'env' => ['language' => 'es_ES'], 'match' => ['/^\d+ días?$/']],
+    ['action' => 'time', 'query' => '+30 días', 'env' => ['language' => 'es_ES'], 'match' => [1 => '/^4 semanas, 2 días$/']],
+    ['action' => 'time', 'query' => 'inicio de 2020', 'env' => ['language' => 'es_ES'], 'expect' => ['1 enero, 2020']],
+    ['action' => 'time', 'query' => '+3 dagar', 'env' => ['language' => 'sv_SE'], 'match' => [1 => '/^3 dagar$/']],
+    ['action' => 'time', 'query' => 'dagar till 31 december', 'env' => ['language' => 'sv_SE'], 'match' => ['/^\d+ dagar?$/']],
+];
