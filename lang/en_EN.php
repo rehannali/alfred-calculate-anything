@@ -5,6 +5,7 @@ return [
     'name' => 'English',
     'general' => [
         'action_copy' => 'Action this item to copy this number to the clipboard',
+        'curl_missing' => 'The PHP curl extension is not installed',
         'update_available' => 'A new update of this workflow is available',
         'update_available_subtitle' => 'Press return to install the update',
         'update_downloading' => 'Downloading update...',
@@ -405,6 +406,7 @@ return [
         'alt' => 'Action this item to copy the value of 1 to the clipboard',
         'fetch_error' => 'Unable to get currencies data',
         'nofixerapikey_title' => 'You need to configure the API key for Fixer',
+        'fixer_key_rejected' => 'Fixer rejected the API key, check it in the workflow configuration',
         'updating_rates' => 'Updating rates...',
     ],
     'crypto_currency' => [

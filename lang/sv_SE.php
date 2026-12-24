@@ -5,6 +5,7 @@ return [
     'name' => 'Svenska',
     'general' => [
         'action_copy' => 'Kopiera värdet till urklipp',
+        'curl_missing' => 'PHP-tillägget curl är inte installerat',
         'update_available' => 'En ny uppdatering av detta arbetsflöde är tillgänglig',
         'update_available_subtitle' => 'Tryck på retur för att installera uppdateringen',
         'update_downloading' => 'Hämtar uppdatering...',
@@ -406,6 +407,7 @@ return [
         'alt' => 'Kopiera valutakursen till urklipp',
         'fetch_error' => 'Kunde inte hämta valutakurser',
         'nofixerapikey_title' => 'Du måste ställa in API-nyckeln för Fixer',
+        'fixer_key_rejected' => 'Fixer godkände inte API-nyckeln, kontrollera den i workflowets inställningar',
         'updating_rates' => 'Updaterar valutakurser...',
     ],
     'crypto_currency' => [

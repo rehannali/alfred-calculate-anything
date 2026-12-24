@@ -665,6 +665,13 @@ class Currency extends CalculateAnything implements CalculatorInterface
             ];
         }
 
+        // Neither Fixer endpoint accepted the request, keep the error
+        // for the rest of this run so it is not retried per currency
+        if (!empty($configured_exchange['error'])) {
+            self::$rates = ['error' => $configured_exchange['error']];
+            return self::$rates;
+        }
+
         // Make sure the cache folder is created
         \Alfred\createDir($cache_path);
         \Alfred\createDir($dir);
@@ -754,6 +761,7 @@ class Currency extends CalculateAnything implements CalculatorInterface
         $id = 'fixer';
         $api_url = "https://api.apilayer.com/fixer/latest";
         $headers = [];
+        $error = '';
         $fixer_apikey = $this->getSetting('fixer_apikey');
 
         if (!empty($fixer_apikey)) {
@@ -779,9 +787,18 @@ class Currency extends CalculateAnything implements CalculatorInterface
                     $apiSource = 'fixer_io';
                 } else {
                     // If the API key does not work with the deprecated url, try with the new one
+                    $old_req = $req;
                     $req = $this->doRequest($new_url, $new_headers);
                     if ($req && !empty($req['success'])) {
                         $apiSource = 'fixer_apilayer';
+                    } elseif (
+                        is_array($old_req) && isset($old_req['error']) && is_string($old_req['error']) &&
+                        !preg_match('/error: 40[13]\b/', $old_req['error'])
+                    ) {
+                        // Network, rate limit or missing curl error, show it as is
+                        $error = $old_req['error'];
+                    } else {
+                        $error = $this->lang['fixer_key_rejected'];
                     }
                 }
 
@@ -803,7 +820,8 @@ class Currency extends CalculateAnything implements CalculatorInterface
             'id' => $id,
             'url' => $api_url,
             'headers' => $headers,
-            'apiKey' => $fixer_apikey
+            'apiKey' => $fixer_apikey,
+            'error' => $error,
         ];
     }
 

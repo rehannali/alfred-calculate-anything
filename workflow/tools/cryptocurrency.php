@@ -594,23 +594,20 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
 
         if (is_array($rates) && !empty($rates['data'])) {
 
-            // get specific rates
-            if (!empty(self::$custom_rates)) {
-                $custom_rates = $this->getSpecificRates(self::$custom_rates);
-                $rates['data'] = array_merge($rates['data'], $custom_rates);
+            // Symbols are not unique on CoinMarketCap, the listing is
+            // sorted by market cap so keep the first match, otherwise
+            // small tokens reusing a ticker (e.g. BTC) replace the real coin
+            foreach ($rates['data'] as $rate) {
+                if (!isset($ratesData['data'][$rate['symbol']])) {
+                    $ratesData['data'][$rate['symbol']] = $this->formatRate($rate);
+                }
             }
 
-            foreach ($rates['data'] as $rate) {
-                $symbol = $rate['symbol'];
-                $slug = $rate['slug'];
-                $name = $rate['name'];
-                $quote = $rate['quote'];
-
-                $ratesData['data'][$symbol] = [
-                    'slug' => $slug,
-                    'name' => $name,
-                    'price' => $quote['USD']['price'],
-                ];
+            // Custom cryptocurrencies configured by the user always win
+            if (!empty(self::$custom_rates)) {
+                foreach ($this->getSpecificRates(self::$custom_rates) as $rate) {
+                    $ratesData['data'][$rate['symbol']] = $this->formatRate($rate);
+                }
             }
 
             file_put_contents($rates_file, json_encode($ratesData));
@@ -628,6 +625,24 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
 
 
     /**
+     * Format a CoinMarketCap entry
+     * into the cached rate structure
+     *
+     * @param array $rate
+     *
+     * @return array
+     */
+    private function formatRate(array $rate): array
+    {
+        return [
+            'slug' => $rate['slug'],
+            'name' => $rate['name'],
+            'price' => $rate['quote']['USD']['price'],
+        ];
+    }
+
+
+    /**
      * Get specific rates
      *
      * @param array $rates
@@ -641,17 +656,7 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
         $url = "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?CMC_PRO_API_KEY={$apikey}";
         $url .= '&symbol=' . implode(',', array_keys($rates));
 
-        $curl = curl_init();
-        curl_setopt($curl, CURLOPT_URL, $url);
-        curl_setopt($curl, CURLOPT_CUSTOMREQUEST, 'GET');
-        curl_setopt($curl, CURLOPT_HTTPHEADER, ['Accepts: application/json']);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
-
-        $rates = curl_exec($curl);
-
-        curl_close($curl);
-
-        $rates = json_decode($rates, true);
+        $rates = $this->doRequest($url, ['Accepts: application/json']);
 
         if (is_array($rates) && !empty($rates['data'])) {
             foreach ($rates['data'] as $crypto) {

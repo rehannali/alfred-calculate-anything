@@ -5,6 +5,7 @@ return [
     'name' => 'Español',
     'general' => [
         'action_copy' => 'Presiona enter para copiar el valor al clipboard',
+        'curl_missing' => 'La extensión curl de PHP no está instalada',
         'update_available' => 'Hay una actualización disponible',
         'update_available_subtitle' => 'Presiona enter para instalar la actualización',
         'update_downloading' => 'Descargando actualización...',
@@ -404,6 +405,7 @@ return [
         'alt' => 'Presiona enter para copiar el valor de 1 al clipboard',
         'fetch_error' => 'Error al importar la información de cambio',
         'nofixerapikey_title' => 'Debes de configurar la API key de Fixer',
+        'fixer_key_rejected' => 'Fixer rechazó la API key, revísala en la configuración del workflow',
         'updating_rates' => 'Actualizando tasas de cambio...',
     ],
     'crypto_currency' => [

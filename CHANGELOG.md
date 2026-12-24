@@ -1,5 +1,13 @@
 # Changelog
 
+### v4.0.8
+
+- Fixed: Cryptocurrencies sharing a ticker (e.g. BTC, XRP, DOGE) resolved to unrelated low-ranked tokens, the top-ranked coin is now used
+- Fixed: Currency conversion failed silently when the PHP curl extension is missing, an error is now displayed
+- Fixed: Show a clear message when Fixer rejects the API key
+- Fixed: PHP 8.5 deprecation warnings could break the workflow output
+- Improved: Avoid repeated Fixer requests when the API key check fails
+
 ### v4.0.7
 
 - Fixed: Removed old file from process
