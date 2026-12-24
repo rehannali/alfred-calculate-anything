@@ -70,6 +70,14 @@ class Units extends CalculateAnything implements CalculatorInterface
                     'mi' => 1609.344, //mile
                     'nmi' => 1852, //nautical miles
                     'h' => 0.1016, //hand
+                    'thou' => 0.0000254, //thou, mil
+                    'link' => 0.201168, //link
+                    'rod' => 5.0292, //rod, pole, perch
+                    'chain' => 20.1168, //chain
+                    'furlong' => 201.168, //furlong
+                    'league' => 4828.032, //league
+                    'fathom' => 1.8288, //fathom
+                    'cable' => 185.2, //cable
                     'ly' => 9460730472580800, //lightyear
                     'au' => 149597870700, //astronomical unit
                     'pc' => 30856775814913672.789139379577965, //parsec
@@ -86,6 +94,10 @@ class Units extends CalculateAnything implements CalculatorInterface
                     'mi2' => 2589988.110336, //mile square
                     'ac' => 4046.8564224, //acre
                     'ha' => 10000, //hectare
+                    'in2' => 0.00064516, //inch square
+                    'yd2' => 0.83612736, //yard square
+                    'perch' => 25.29285264, //perch, square rod
+                    'rood' => 1011.7141056, //rood
                 ]
             ],
             'volume' => [
@@ -117,6 +129,13 @@ class Units extends CalculateAnything implements CalculatorInterface
                     'mcup' => 0.25, //metric cup
                     'tbsp' => 0.01478676478125, //us tablespoon
                     'tsp' => 0.00492892159375, //us teaspoon
+                    'ukfloz' => 0.0284130625, //uk fluid ounce
+                    'gill' => 0.1420653125, //uk gill
+                    'usgill' => 0.11829411825, //us gill
+                    'peck' => 9.09218, //uk peck
+                    'bushel' => 36.36872, //uk bushel
+                    'usbushel' => 35.23907016688, //us bushel
+                    'bbl' => 158.987294928, //oil barrel
                 ]
             ],
             'weight' => [
@@ -132,6 +151,11 @@ class Units extends CalculateAnything implements CalculatorInterface
                     't' => 1000, //metric tonne
                     'ukt' => 1016.0469088, //UK Long Ton
                     'ust' => 907.18474, //US short Ton
+                    'gr' => 0.00006479891, //grain
+                    'dr' => 0.0017718451953125, //drachm
+                    'qr' => 12.70058636, //quarter
+                    'cwt' => 50.80234544, //uk hundredweight
+                    'uscwt' => 45.359237, //us hundredweight
                 ]
             ],
             'speed' => [

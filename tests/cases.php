@@ -165,4 +165,19 @@ return [
     ['query' => '1e3 km to m', 'expect' => ['1,000,000 m']],
     ['query' => '1.5e3 usd to eur', 'expect' => ['1,363.63 EUR']],
     ['query' => '1eth to btc', 'expect' => ['0.03 BTC']],
+
+    // Imperial units
+    ['query' => '8 furlongs to mi', 'expect' => ['1 mi']],
+    ['query' => '1 league to mi', 'expect' => ['3 mi']],
+    ['query' => '10 chains to furlong', 'expect' => ['1 furlong']],
+    ['query' => '1 fathom to ft', 'expect' => ['6 ft']],
+    ['query' => '1000 thou to in', 'expect' => ['1 in']],
+    ['query' => '1 hand to in', 'expect' => ['4 in']],
+    ['query' => '1 rood to perches', 'expect' => ['40 perch']],
+    ['query' => '9 sq ft to sq yd', 'expect' => ['1 yd2']],
+    ['query' => '4 gills to ukpt', 'expect' => ['1 ukpt']],
+    ['query' => '1 barrel to gal', 'expect' => ['42 gal']],
+    ['query' => '7000 grains to lb', 'expect' => ['1 lb']],
+    ['query' => '1 cwt to lb', 'expect' => ['112 lb']],
+    ['query' => '1 us hundredweight to lb', 'expect' => ['100 lb']],
 ];
