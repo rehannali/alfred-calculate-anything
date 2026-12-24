@@ -1,17 +1,25 @@
 name: Release
 
-# Releases are only made from master with this workflow: Actions > Release >
-# Run workflow. The version is read from info.plist, the run stops when
-# that version is already released.
+# Releases are only made from master, in two ways:
+#
+# - Automatically: CI calls this workflow after every push to master that
+#   passes. It releases when the version in info.plist has no tag yet and
+#   skips quietly when that version is already released.
+# - Manually: Actions > Release > Run workflow on master. It fails when the
+#   version in info.plist is already released.
+#
+# A version without an entry in CHANGELOG.md is never released.
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      skip_if_released:
+        description: Skip instead of failing when the version is already released
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-
-concurrency:
-  group: release
-  cancel-in-progress: false
 
 jobs:
   release:
@@ -19,6 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
     steps:
       - name: Only release from master
         if: github.ref != 'refs/heads/master'
@@ -30,18 +41,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.1'
-          extensions: curl, mbstring, iconv, intl
-          tools: composer
-          coverage: none
-
       - name: Check version, tag and changelog
+        id: check
+        env:
+          SKIP_IF_RELEASED: ${{ inputs.skip_if_released && 'true' || 'false' }}
         run: |
           VERSION=$(python3 -c "import plistlib; print(plistlib.load(open('info.plist', 'rb'))['version'])")
           echo "Version in info.plist: $VERSION"
           if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            if [ "$SKIP_IF_RELEASED" = "true" ]; then
+              echo "Version $VERSION is already released, nothing to do"
+              echo "release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "::error::Version $VERSION is already released, bump the version in info.plist on master first"
             exit 1
           fi
@@ -58,19 +70,32 @@ jobs:
                 'Works with Alfred 5 and 6 and requires PHP 8.1 or later with the `curl`, `mbstring`, `iconv` and `intl` extensions.')
           PY
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.check.outputs.release == 'true'
+        with:
+          php-version: '8.1'
+          extensions: curl, mbstring, iconv, intl
+          tools: composer
+          coverage: none
 
       - name: Install dependencies
+        if: steps.check.outputs.release == 'true'
         run: composer install --no-interaction --no-progress --prefer-dist
 
       - name: Lint and test
+        if: steps.check.outputs.release == 'true'
         run: |
           find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
           php tests/run.php
 
       - name: Build Calculate.Anything.alfredworkflow
+        if: steps.check.outputs.release == 'true'
         run: bin/build.sh dist
 
       - name: Create the release
+        if: steps.check.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
