@@ -82,9 +82,9 @@ class Units extends CalculateAnything implements CalculatorInterface
                     'km2' => 1000000, //kilometer square
                     'cm2' => 0.0001, //centimeter square
                     'mm2' => 0.000001, //milimeter square
-                    'ft2' => 0.092903, //foot square
-                    'mi2' => 2589988.11, //mile square
-                    'ac' => 4046.86, //acre
+                    'ft2' => 0.09290304, //foot square
+                    'mi2' => 2589988.110336, //mile square
+                    'ac' => 4046.8564224, //acre
                     'ha' => 10000, //hectare
                 ]
             ],
@@ -98,19 +98,25 @@ class Units extends CalculateAnything implements CalculatorInterface
                     'hl' => 100, //hectolitre
                     'kl' => 1000, //kilolitre
                     'm3' => 1000, //meters cubed - kilolitre
-                    'pt' => 0.473176, //pint
-                    'uspt' => 0.473176, //us pint
+                    'pt' => 0.473176473, //pint
+                    'uspt' => 0.473176473, //us pint
                     'ukpt' => 0.56826125, //pint
-                    'gal' => 3.78541, //gallon
-                    'usgal' => 3.78541, //us gallon
-                    'ukgal' => 4.405, //uk gallon
-                    'qt' => 0.946353, //quart
-                    'usqt' => 0.946353, //us quart
+                    'gal' => 3.785411784, //gallon
+                    'usgal' => 3.785411784, //us gallon
+                    'ukgal' => 4.54609, //uk gallon
+                    'qt' => 0.946352946, //quart
+                    'usqt' => 0.946352946, //us quart
                     'ukqt' => 1.1365225, //uk imperial quart
                     'yd3' => 764.55485798, //cubic yard
                     'ft3' => 28.316846592, //cubic feet
                     'in3' => 0.016387064, //cubic inches
-                    'floz' => 0.0295735, //Fluid ounces
+                    'floz' => 0.0295735295625, //Fluid ounces
+                    'cup' => 0.2365882365, //us cup
+                    'uscup' => 0.2365882365, //us cup
+                    'ukcup' => 0.284130625, //uk imperial cup
+                    'mcup' => 0.25, //metric cup
+                    'tbsp' => 0.01478676478125, //us tablespoon
+                    'tsp' => 0.00492892159375, //us teaspoon
                 ]
             ],
             'weight' => [
@@ -120,12 +126,12 @@ class Units extends CalculateAnything implements CalculatorInterface
                     'g' => 0.001, //gram
                     'mg' => 0.000001, //milligram
                     'N' => 9.80665002863885, //Newton (based on earth gravity)
-                    'st' => 6.35029, //stone
-                    'lb' => 0.453592, //pound
+                    'st' => 6.35029318, //stone
+                    'lb' => 0.45359237, //pound
                     'oz' => 0.028349523125, //ounce
                     't' => 1000, //metric tonne
-                    'ukt' => 1016.047, //UK Long Ton
-                    'ust' => 907.1847, //US short Ton
+                    'ukt' => 1016.0469088, //UK Long Ton
+                    'ust' => 907.18474, //US short Ton
                 ]
             ],
             'speed' => [
@@ -394,10 +400,21 @@ class Units extends CalculateAnything implements CalculatorInterface
 
         $converted = $this->convertTo($amount, $from, $to);
 
-        if (in_array($to, $this->fractionUnits) && fmod($converted, 1) > 0) {
-            if (isset($this->fractionUnits[$to])) {
-                $fraction = $this->convertTo(fmod($converted, 1), $to, $this->fractionUnits[$to]);
-                $fraction_unit = $this->fractionUnits[$to];
+        // Round away floating point noise first, 84 in to ft is
+        // 6.9999999 ft and was displayed as "7 ft, 12 in"
+        $converted = round($converted, 10);
+        $whole = floor($converted);
+        $rest = round($converted - $whole, 10);
+
+        if (in_array($to, $this->fractionUnits) && $rest > 0 && isset($this->fractionUnits[$to])) {
+            $fraction_unit = $this->fractionUnits[$to];
+            $fraction = round($this->convertTo($rest, $to, $fraction_unit), 4);
+
+            // the remainder rounds up to a full unit, e.g. 11.99999 in
+            if ($fraction >= round($this->convertTo(1, $to, $fraction_unit), 4)) {
+                unset($fraction);
+            } else {
+                $fraction = $this->formatNumber($fraction, 2);
             }
         }
 
@@ -430,7 +447,6 @@ class Units extends CalculateAnything implements CalculatorInterface
             if (is_array($strings) && isset($strings[$to])) {
                 $to = $strings[$to];
             }
-            $to = ' ' . $to;
         }
 
         $resultValue = $this->formatNumber($converted, $decimals);
@@ -440,7 +456,7 @@ class Units extends CalculateAnything implements CalculatorInterface
             'formatted' => $resultValue . ' ' . $resultUnit,
             'value' => $resultValue,
             'fraction' => (isset($fraction) ? [
-                'formatted' => bcdiv($converted, 1, 0) . ' ' . $resultUnit . ', ' . $fraction . ' ' . $fraction_unit,
+                'formatted' => $this->formatNumber($whole, 0) . ' ' . $resultUnit . ', ' . $fraction . ' ' . $fraction_unit,
                 'value' => $resultValue
             ] : false)
         ];
@@ -528,6 +544,13 @@ class Units extends CalculateAnything implements CalculatorInterface
         }
 
         $result = [];
+        if ($to_unit === 'oz' && !in_array('weight', $found_from)) {
+            $to_unit = 'floz';
+        }
+        if ($from_unit === 'oz' && $this->getUnitType($to_unit) === 'volume') {
+            $found_from = ['floz' => 'volume'];
+        }
+
         foreach ($found_from as $unit => $unit_category) {
             $set = $all_units[$unit_category];
             foreach ($set['units'] as $key => $data) {
@@ -619,9 +642,6 @@ class Units extends CalculateAnything implements CalculatorInterface
     {
         $unit = trim($val);
         $unit = preg_replace('!\s+!', ' ', $unit);
-        if ($this->unitEndsWith($unit, '2')) {
-            $unit = str_replace('2', '**2', $unit);
-        }
 
         return $unit;
     }

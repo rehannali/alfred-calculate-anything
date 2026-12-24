@@ -156,6 +156,7 @@ return [
         'ft2' => 'Pie Cuadrado',
         'mi2' => 'Milla Cuadrado',
         'ha'  => 'Hectarea',
+        'ac'  => 'Acre',
 
         'volume'  => 'Volumen',
         'l'   => 'Litro',
@@ -163,6 +164,11 @@ return [
         'm3'  => 'Metro Cubico',
         'pt'  => 'Punto Tipográfico',
         'gal' => 'Galón',
+        'cup' => 'Taza',
+        'ukcup' => 'Taza UK',
+        'mcup' => 'Taza métrica',
+        'tbsp' => 'Cucharada',
+        'tsp' => 'Cucharadita',
 
         'weight' => 'Peso',
         'kg' => 'Kilogramo',

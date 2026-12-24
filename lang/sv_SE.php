@@ -158,6 +158,7 @@ return [
         'ft2' => 'Kvadratfot',
         'mi2' => 'Kvadratmile',
         'ha'  => 'hektar',
+        'ac'  => 'Tunnland',
 
         'volume'  => 'Volym',
         'l'   => 'Liter',
@@ -165,6 +166,11 @@ return [
         'm3'  => 'Kubikmeter',
         'pt'  => 'Pint',
         'gal' => 'Galon',
+        'cup' => 'Kopp',
+        'ukcup' => 'Brittisk kopp',
+        'mcup' => 'Metrisk kopp',
+        'tbsp' => 'Matsked',
+        'tsp' => 'Tesked',
 
         'weight' => 'Vikt',
         'kg' => 'Kilogram',
