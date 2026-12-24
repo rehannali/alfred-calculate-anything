@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ['*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, iconv, intl
+          tools: composer
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Lint PHP files
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Validate info.plist
+        run: python3 -c "import plistlib; plistlib.load(open('info.plist', 'rb')); print('info.plist OK')"
+
+      - name: Run tests
+        run: php tests/run.php
+
+  build:
+    name: Build workflow
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          tools: composer
+          coverage: none
+
+      - name: Build Calculate.Anything.alfredworkflow
+        run: bin/build.sh dist
+
+      - name: Check the package
+        run: |
+          unzip -l dist/Calculate.Anything.alfredworkflow | tail -1
+          unzip -p dist/Calculate.Anything.alfredworkflow info.plist > /tmp/info.plist
+          python3 -c "import plistlib; print('version', plistlib.load(open('/tmp/info.plist', 'rb'))['version'])"
+          unzip -l dist/Calculate.Anything.alfredworkflow | grep -q 'vendor/autoload.php'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Calculate.Anything.alfredworkflow
+          path: dist/Calculate.Anything.alfredworkflow
+
+  release:
+    name: Attach to release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Calculate.Anything.alfredworkflow
+
+      - name: Upload to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md"
+          gh release upload "$GITHUB_REF_NAME" Calculate.Anything.alfredworkflow -R "$GITHUB_REPOSITORY" --clobber
