@@ -555,7 +555,8 @@ Timezones can be abbreviations like `PST`, `EST`, `CET` or `IST`, which follow t
 The following options are available.  Simply launch Alfred, type `ca` and select any of the options below. [View the configuration section for more info](#configuration).
 
 - **Set base timezone** Base time zone used to calculate dates in your time zone, search and select your zone from the list and press Return to save it. When no zone is selected the timezone of your Mac is used.
-- **Add date format** Configure a new date format so the date is displayed the way you want, for example **j F, Y, g:i:s a** ([more information about available values for date](https://www.php.net/manual/en/function.date.php))
+- **Date format** Select how dates are displayed in every time result, for example **Thursday, 31 December 2026, 6:30 pm** (the default), **Thu, 31 Dec 2026, 18:30**, **31/12/2026 18:30** or **2026-12-31 18:30:00**.
+- **Custom date format** Select **Custom** in Date format and enter your own format, for example **l, j F Y, g:i a** ([available characters](https://www.php.net/manual/en/datetime.format.php)). Escape text with a backslash (`j \d\e F`) and add several formats separated by a pipe to show each of them (`j F Y | Y-m-d H:i`).
 
 ## VAT (Value Added Tax)
 

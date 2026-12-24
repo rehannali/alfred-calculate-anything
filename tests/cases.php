@@ -100,6 +100,14 @@ return [
 
     // Time
     ['action' => 'time', 'query' => '1577836800', 'expect' => ['1 January, 2020']],
+    ['action' => 'time', 'query' => '1577836800', 'env' => ['date_format_preset' => 'l, j F Y, g:i a', 'date_format' => ''], 'expect' => ['Wednesday, 1 January 2020, 12:00 am']],
+    ['action' => 'time', 'query' => '1577836800', 'env' => ['date_format_preset' => 'D, j M Y, H:i', 'date_format' => 'Y'], 'expect' => ['Wed, 1 Jan 2020, 00:00']],
+    ['action' => 'time', 'query' => '1577836800', 'env' => ['date_format_preset' => 'Y-m-d H:i:s'], 'expect' => ['2020-01-01 00:00:00']],
+    ['action' => 'time', 'query' => '1577836800', 'env' => ['date_format_preset' => 'custom', 'date_format' => 'j \\d\\e F \\d\\e Y'], 'expect' => ['1 de January de 2020']],
+    ['action' => 'time', 'query' => '1577836800', 'env' => ['date_format_preset' => 'custom', 'date_format' => 'l j F Y | Y-m-d'], 'expect' => ['Wednesday 1 January 2020', '2020-01-01']],
+    ['action' => 'time', 'query' => '1577836800', 'env' => ['date_format_preset' => 'custom', 'date_format' => ''], 'expect' => ['Wednesday, 1 January 2020, 12:00 am']],
+    ['action' => 'time', 'query' => '1577836800', 'env' => ['date_format' => ''], 'expect' => ['Wednesday, 1 January 2020, 12:00 am']],
+    ['action' => 'time', 'query' => '1577836800', 'env' => ['language' => 'es_ES', 'date_format_preset' => 'l, j F Y, g:i a'], 'expect' => ['miércoles, 1 enero 2020, 12:00 a. m.']],
     ['action' => 'time', 'query' => '+15 days', 'match' => [1 => '/^2 weeks, 1 day$/']],
     ['action' => 'time', 'query' => 'now plus 3 days', 'match' => [1 => '/^3 days$/']],
     ['action' => 'time', 'query' => 'days until 31 december', 'match' => ['/^\d+ days?$/']],

@@ -28,7 +28,7 @@ class Time extends CalculateAnything implements CalculatorInterface
         $this->lang = $this->getTranslation('time');
         $this->keywords = $this->getKeywords('time');
         $this->timezone = $this->resolveTimezone($this->getSetting('time_zone', ''));
-        $this->display_formats = $this->getSetting('time_format', ['F jS, Y, g:i:s a']);
+        $this->display_formats = $this->getSetting('time_format', [self::DEFAULT_DATE_FORMAT]);
         $this->display_language = $this->getSetting('language', 'en_EN');
     }
 
