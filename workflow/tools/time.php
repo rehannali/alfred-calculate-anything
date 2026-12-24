@@ -63,6 +63,13 @@ class Time extends CalculateAnything implements CalculatorInterface
             return false;
         }
 
+        // Timezones are detected on the query as typed, the language
+        // keywords would change city names like Indianapolis
+        $zoned = $this->timezoneConversion($this->query);
+        if ($zoned !== false) {
+            return $this->output($zoned);
+        }
+
         // From user lang to en_us so time conversion
         // is able to understand some words
         $query = $this->translateDate($this->query);
@@ -111,12 +118,12 @@ class Time extends CalculateAnything implements CalculatorInterface
             $date = $instance->translatedFormat($format);
             $items[] = [
                 'title' => $date,
-                'subtitle' => sprintf($strings['format_subtitle'], $format),
+                'subtitle' => isset($processed['zone']) ? $processed['zone'] : sprintf($strings['format_subtitle'], $format),
                 'arg' => $date
             ];
         }
 
-        if ($this->query !== 'now') {
+        if ($this->query !== 'now' && empty($processed['is_now'])) {
             // Compare at second precision, "now" is read slightly after the
             // query date so "+15 days" would show 14 days, 23:59:59
             $now = Date::now()->startOfSecond();
@@ -281,6 +288,185 @@ class Time extends CalculateAnything implements CalculatorInterface
         return preg_replace_callback('/[\p{L}]+/u', function ($m) use ($reverse) {
             return isset($reverse[$m[0]]) ? $reverse[$m[0]] : $m[0];
         }, $query);
+    }
+
+
+    /**
+     * Timezone conversion
+     * 3pm PST, 15:00 PST to CET, 15 PST, now in Tokyo, UTC
+     *
+     * @param string $query
+     * @return array|false
+     */
+    private function timezoneConversion($query)
+    {
+        $query = trim(preg_replace('/\s+/', ' ', mb_strtolower($query, 'UTF-8')));
+        $stop = '(?:to|in|a|en|till|i)';
+        $source = null;
+        $target = null;
+
+        // target zone: "... to cet", "... in tokyo", "in tokyo"
+        if (preg_match('/^(?:(.*?) )?' . $stop . ' (.+)$/u', $query, $m) && ($zone = $this->resolveZone($m[2]))) {
+            $target = $zone;
+            $query = isset($m[1]) ? trim($m[1]) : '';
+        }
+
+        // source zone: the last one to three words, "3pm new york"
+        $words = $query === '' ? [] : explode(' ', $query);
+        for ($n = min(3, count($words)); $n >= 1; $n--) {
+            $zone = $this->resolveZone(implode(' ', array_slice($words, -$n)));
+            if ($zone) {
+                $source = $zone;
+                $query = trim(implode(' ', array_slice($words, 0, -$n)));
+                break;
+            }
+        }
+
+        if (!$source && !$target) {
+            return false;
+        }
+
+        $translated = $query === '' ? 'now' : trim($this->translateDate($query));
+        $is_now = $translated === 'now';
+        $local = new DateTimeZone($this->timezone);
+        $from = $source ?: $local;
+        // "utc" alone shows the current time in that zone
+        $to = $target ?: ($is_now ? $source : $local);
+
+        $time = $is_now ? 'now' : $this->normalizeClock($translated);
+        try {
+            $date = is_int($time) ? Date::createFromTimestamp($time, $from) : new Date($time, $from);
+        } catch (\Throwable $th) {
+            return false;
+        }
+
+        $converted = $date->copy()->setTimezone($to);
+        $name = $this->zoneName($to);
+        $abbreviation = $converted->format('T');
+        $label = $name === $abbreviation ? $name : sprintf($this->lang['zone_subtitle'], $name, $abbreviation);
+        if (!$is_now || $target) {
+            $label = sprintf($this->lang['zone_from_subtitle'], $label, $this->zoneName($from) . ' ' . $date->format('H:i T'));
+        }
+
+        return ['instance' => $converted, 'zone' => $label, 'is_now' => $is_now];
+    }
+
+
+    /**
+     * Normalize clock times
+     * 15 becomes 15:00 and 15.30 becomes 15:30
+     *
+     * @param string $time
+     * @return string|int
+     */
+    private function normalizeClock($time)
+    {
+        $time = trim($time);
+        // an hour, "15 pst", is checked before timestamps
+        if (preg_match('/^\d{1,2}$/', $time)) {
+            return $time . ':00';
+        }
+        if ($this->isTimestamp($time)) {
+            return (int) $time;
+        }
+        return preg_replace('/\b(\d{1,2})\.(\d{2})\b/', '$1:$2', $time);
+    }
+
+
+    /**
+     * Readable name of a timezone
+     *
+     * @param DateTimeZone $zone
+     * @return string
+     */
+    private function zoneName(DateTimeZone $zone)
+    {
+        $name = $zone->getName();
+        if (str_contains($name, '/')) {
+            $parts = explode('/', $name);
+            return str_replace('_', ' ', end($parts));
+        }
+        return $name === 'UTC' ? 'UTC' : 'UTC' . $name;
+    }
+
+
+    /**
+     * Resolve a timezone from an abbreviation,
+     * UTC offset or city name
+     *
+     * @param string $value
+     * @return DateTimeZone|null
+     */
+    private function resolveZone($value)
+    {
+        $value = trim(mb_strtolower($value, 'UTF-8'));
+        if ($value === '' || is_numeric($value)) {
+            return null;
+        }
+
+        // Abbreviations map to the region so daylight saving is applied
+        $abbreviations = [
+            'utc' => 'UTC', 'gmt' => 'UTC', 'z' => 'UTC', 'zulu' => 'UTC',
+            'pst' => 'America/Los_Angeles', 'pdt' => 'America/Los_Angeles', 'pt' => 'America/Los_Angeles',
+            'mst' => 'America/Denver', 'mdt' => 'America/Denver', 'mt' => 'America/Denver',
+            'cst' => 'America/Chicago', 'cdt' => 'America/Chicago', 'ct' => 'America/Chicago',
+            'est' => 'America/New_York', 'edt' => 'America/New_York', 'et' => 'America/New_York',
+            'akst' => 'America/Anchorage', 'akdt' => 'America/Anchorage', 'hst' => 'Pacific/Honolulu',
+            'ast' => 'America/Halifax', 'adt' => 'America/Halifax', 'nst' => 'America/St_Johns',
+            'brt' => 'America/Sao_Paulo',
+            'bst' => 'Europe/London', 'wet' => 'Europe/Lisbon', 'cet' => 'Europe/Paris', 'cest' => 'Europe/Paris',
+            'eet' => 'Europe/Athens', 'eest' => 'Europe/Athens', 'msk' => 'Europe/Moscow',
+            'sast' => 'Africa/Johannesburg', 'pkt' => 'Asia/Karachi', 'ist' => 'Asia/Kolkata',
+            'npt' => 'Asia/Kathmandu', 'ict' => 'Asia/Bangkok', 'wib' => 'Asia/Jakarta',
+            'sgt' => 'Asia/Singapore', 'hkt' => 'Asia/Hong_Kong', 'pht' => 'Asia/Manila',
+            'jst' => 'Asia/Tokyo', 'kst' => 'Asia/Seoul', 'awst' => 'Australia/Perth',
+            'acst' => 'Australia/Adelaide', 'acdt' => 'Australia/Adelaide',
+            'aest' => 'Australia/Sydney', 'aedt' => 'Australia/Sydney',
+            'nzst' => 'Pacific/Auckland', 'nzdt' => 'Pacific/Auckland',
+        ];
+
+        // Cities that are not timezone names
+        $cities = [
+            'san francisco' => 'America/Los_Angeles', 'seattle' => 'America/Los_Angeles', 'las vegas' => 'America/Los_Angeles',
+            'san diego' => 'America/Los_Angeles', 'portland' => 'America/Los_Angeles', 'salt lake city' => 'America/Denver',
+            'austin' => 'America/Chicago', 'dallas' => 'America/Chicago', 'houston' => 'America/Chicago',
+            'boston' => 'America/New_York', 'washington' => 'America/New_York', 'miami' => 'America/New_York',
+            'atlanta' => 'America/New_York', 'philadelphia' => 'America/New_York', 'montreal' => 'America/Toronto',
+            'rio de janeiro' => 'America/Sao_Paulo', 'munich' => 'Europe/Berlin', 'frankfurt' => 'Europe/Berlin',
+            'hamburg' => 'Europe/Berlin', 'barcelona' => 'Europe/Madrid', 'milan' => 'Europe/Rome',
+            'geneva' => 'Europe/Zurich', 'manchester' => 'Europe/London', 'edinburgh' => 'Europe/London',
+            'st petersburg' => 'Europe/Moscow', 'abu dhabi' => 'Asia/Dubai', 'mumbai' => 'Asia/Kolkata',
+            'delhi' => 'Asia/Kolkata', 'new delhi' => 'Asia/Kolkata', 'bangalore' => 'Asia/Kolkata',
+            'bengaluru' => 'Asia/Kolkata', 'chennai' => 'Asia/Kolkata', 'hyderabad' => 'Asia/Kolkata',
+            'lahore' => 'Asia/Karachi', 'islamabad' => 'Asia/Karachi', 'beijing' => 'Asia/Shanghai',
+            'shenzhen' => 'Asia/Shanghai', 'osaka' => 'Asia/Tokyo', 'kyoto' => 'Asia/Tokyo',
+            'hanoi' => 'Asia/Bangkok', 'canberra' => 'Australia/Sydney', 'wellington' => 'Pacific/Auckland',
+            'cape town' => 'Africa/Johannesburg',
+        ];
+
+        if (isset($abbreviations[$value])) {
+            return new DateTimeZone($abbreviations[$value]);
+        }
+        if (isset($cities[$value])) {
+            return new DateTimeZone($cities[$value]);
+        }
+
+        // UTC+5, GMT-3, UTC+5:30, +05:30
+        if (preg_match('/^(?:utc|gmt)? ?([+-])(\d{1,2})(?::?(\d{2}))?$/', $value, $m) && (int) $m[2] <= 14) {
+            return new DateTimeZone(sprintf('%s%02d:%02d', $m[1], $m[2], isset($m[3]) ? $m[3] : 0));
+        }
+
+        // IANA names: tokyo, new york, america/new_york
+        $needle = str_replace(' ', '_', $value);
+        foreach (\DateTimeZone::listIdentifiers() as $identifier) {
+            $lower = strtolower($identifier);
+            $parts = explode('/', $lower);
+            if ($lower === $needle || (count($parts) > 1 && end($parts) === $needle)) {
+                return new DateTimeZone($identifier);
+            }
+        }
+
+        return null;
     }
 
 

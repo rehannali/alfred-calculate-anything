@@ -106,6 +106,8 @@ return [
 
         'difference_subtitle' => 'Time difference between %s and %s',
         'until_subtitle' => '%s until %s',
+        'zone_subtitle' => '%s (%s)',
+        'zone_from_subtitle' => '%s, from %s',
         'notvalid_subtitle' => 'Enter a valid date',
         'format_subtitle' => 'Format %s',
         'cmd' => 'Action this item to copy this number to the clipboard',

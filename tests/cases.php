@@ -180,4 +180,18 @@ return [
     ['query' => '7000 grains to lb', 'expect' => ['1 lb']],
     ['query' => '1 cwt to lb', 'expect' => ['112 lb']],
     ['query' => '1 us hundredweight to lb', 'expect' => ['100 lb']],
+
+    // Timezone conversion, dated so daylight saving is deterministic
+    ['action' => 'time', 'query' => '1 july 2026 15:00 pst to cet', 'env' => ['date_format' => 'j M G:i T'], 'expect' => ['2 Jul 0:00 CEST']],
+    ['action' => 'time', 'query' => '1 january 2026 15:00 pst to cet', 'env' => ['date_format' => 'j M G:i T'], 'expect' => ['2 Jan 0:00 CET']],
+    ['action' => 'time', 'query' => '1 january 2026 3pm pst', 'env' => ['timezone' => 'Asia/Karachi', 'date_format' => 'j M G:i'], 'expect' => ['2 Jan 4:00']],
+    ['action' => 'time', 'query' => '1 january 2026 15.30 utc to tokyo', 'env' => ['date_format' => 'j M G:i'], 'expect' => ['2 Jan 0:30']],
+    ['action' => 'time', 'query' => '15 pst', 'env' => ['date_format' => 'G:i T'], 'match' => ['/^(22|23):00 UTC$/']],
+    ['action' => 'time', 'query' => '1 january 2026 9am new york to london', 'env' => ['date_format' => 'G:i T'], 'expect' => ['14:00 GMT']],
+    ['action' => 'time', 'query' => '1 january 2026 5pm utc+5:30', 'env' => ['date_format' => 'G:i'], 'expect' => ['11:30']],
+    ['action' => 'time', 'query' => '1577836800 utc', 'env' => ['timezone' => 'Asia/Karachi', 'date_format' => 'G:i'], 'expect' => ['5:00']],
+    ['action' => 'time', 'query' => 'now in tokyo', 'env' => ['date_format' => 'T'], 'expect' => ['JST']],
+    ['action' => 'time', 'query' => 'utc', 'env' => ['timezone' => 'Asia/Karachi', 'date_format' => 'T'], 'expect' => ['UTC']],
+    ['action' => 'time', 'query' => '1 january 2026 15:00 pst a cet', 'env' => ['language' => 'es_ES', 'date_format' => 'G:i T'], 'expect' => ['0:00 CET']],
+    ['action' => 'time', 'query' => 'ahora en tokyo', 'env' => ['language' => 'es_ES', 'date_format' => 'T'], 'expect' => ['JST']],
 ];

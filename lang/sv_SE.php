@@ -106,6 +106,8 @@ return [
 
         'difference_subtitle' => 'Tidsskillanden mellan %s och %s',
         'until_subtitle' => '%s till %s',
+        'zone_subtitle' => '%s (%s)',
+        'zone_from_subtitle' => '%s, från %s',
         'notvalid_subtitle' => 'Fyll i ett korrekt datum',
         'format_subtitle' => 'Formatera %s',
         'cmd' => 'Kopiera till urklipp',

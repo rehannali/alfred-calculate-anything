@@ -104,6 +104,8 @@ return [
 
         'difference_subtitle' => 'Diferencia de tiempo entre %s y %s',
         'until_subtitle' => '%s faltantes hasta el %s',
+        'zone_subtitle' => '%s (%s)',
+        'zone_from_subtitle' => '%s, desde %s',
         'notvalid_subtitle' => 'Ingresa una fecha válida',
         'format_subtitle' => 'Formato %s',
         'cmd' => 'Presiona enter para copiar el valor al clipboard',
