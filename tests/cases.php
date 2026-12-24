@@ -132,4 +132,37 @@ return [
     ['action' => 'color', 'query' => '#336699', 'expect' => ['#336699', 'rgb(51, 102, 153)', 'hsl(210, 50%, 40%)', 'hsv(210, 67%, 60%)', 'hwb(210, 20%, 40%)', 'cmyk(67%, 33%, 0%, 40%)', 'lab(42.01% -0.14 -32.85)']],
     ['action' => 'color', 'query' => '#zzzzzz rgb', 'expect' => ['...']],
     ['action' => 'color', 'query' => '#336699 a rgb', 'env' => ['language' => 'es_ES'], 'expect' => ['rgb(51, 102, 153)']],
+
+    // Number bases
+    ['query' => '255 to hex', 'expect' => ['0xff'], 'cmd' => ['ff']],
+    ['query' => '255 in binary', 'expect' => ['0b11111111']],
+    ['query' => '255 hex', 'expect' => ['0xff']],
+    ['query' => '0xff', 'expect' => ['255', '0o377', '0b11111111']],
+    ['query' => '0xff to dec', 'expect' => ['255']],
+    ['query' => '0b1010 to decimal', 'expect' => ['10']],
+    ['query' => '0o17 as hex', 'expect' => ['0xf']],
+    ['query' => '0xffffffffffffffffff', 'expect' => ['The number is too large']],
+    ['query' => '255 a hex', 'env' => ['language' => 'es_ES'], 'expect' => ['0xff']],
+
+    // Number scales and Indian numbering
+    ['query' => '2.5 crore', 'expect' => ['25,000,000', '25 million', '250 lakh']],
+    ['query' => '15 lakh to million', 'expect' => ['1.5 million']],
+    ['query' => '1500000 in lakh', 'expect' => ['15 lakh']],
+    ['query' => '3 billion to crore', 'expect' => ['300 crore']],
+    ['query' => '1,00,000 to lakh', 'expect' => ['1 lakh']],
+    ['query' => '15 lakh a millones', 'env' => ['language' => 'es_ES'], 'expect' => ['1.5 millones']],
+    ['query' => '12345678.9 km to m', 'env' => ['number_output_format' => 'indian'], 'expect' => ['12,34,56,78,900 m'], 'cmd' => ['12345678900']],
+    ['query' => '1234567 + 10%', 'env' => ['number_output_format' => 'indian'], 'expect' => ['13,58,023.7']],
+
+    // Amount suffixes and scientific notation
+    ['query' => '10M EUR in USD', 'expect' => ['11,000,000 USD']],
+    ['query' => '2.5k usd to eur', 'expect' => ['2,272.72 EUR']],
+    ['query' => '1 lakh pkr to usd', 'expect' => ['354.83 USD']],
+    ['query' => '1k btc to usd', 'expect' => ['90,000,000 USD']],
+    ['query' => '10m to cm', 'expect' => ['1,000 cm']],
+    ['query' => '10k to c', 'expect' => ['-263.1 c']],
+    ['query' => '1e-5m to cm', 'expect' => ['0.001 cm']],
+    ['query' => '1e3 km to m', 'expect' => ['1,000,000 m']],
+    ['query' => '1.5e3 usd to eur', 'expect' => ['1,363.63 EUR']],
+    ['query' => '1eth to btc', 'expect' => ['0.03 BTC']],
 ];

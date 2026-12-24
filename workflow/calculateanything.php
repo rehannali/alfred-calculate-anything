@@ -11,6 +11,7 @@ use Workflow\Tools\Vat;
 use Workflow\Tools\Time;
 use Workflow\Tools\DataStorage;
 use Workflow\Tools\Color;
+use Workflow\Tools\Numbers;
 
 class CalculateAnything
 {
@@ -90,6 +91,9 @@ class CalculateAnything
             $query = 'now';
         }
 
+        $query = $this->expandScientificNotation($query);
+        self::$_query = $query;
+
         $lenght = strlen($query);
         // For all calculators that do not require a keyword
         // the passed query must have at least 3 characters
@@ -137,6 +141,25 @@ class CalculateAnything
             return $units->processQuery();
         }
 
+        // Number bases and scales: 255 to hex, 2.5 crore, 15 lakh to million
+        $numbers = new Numbers($query);
+        if ($numbers->shouldProcess($lenght)) {
+            return $numbers->processQuery();
+        }
+
+        // Amount suffixes before a currency: 10M EUR in USD, 2.5k usd
+        $expanded = $this->expandAmountSuffix($query);
+        if ($expanded) {
+            $suffixed_currency = new Currency($expanded);
+            if ($suffixed_currency->shouldProcess(strlen($expanded))) {
+                return $suffixed_currency->processQuery();
+            }
+            $suffixed_crypto = new Cryptocurrency($expanded);
+            if ($suffixed_crypto->shouldProcess(strlen($expanded))) {
+                return $suffixed_crypto->processQuery();
+            }
+        }
+
         if ($percentages->shouldProcess($lenght)) {
             return $percentages->processQuery();
         }
@@ -162,6 +185,58 @@ class CalculateAnything
         }
 
         return $processed;
+    }
+
+
+    /**
+     * Expand scientific notation
+     * 1e-5m to cm becomes 0.00001m to cm
+     *
+     * @param string $query
+     * @return string
+     */
+    public function expandScientificNotation($query)
+    {
+        return preg_replace_callback('/^(-?\d+(?:[.,]\d+)?)e([+-]?\d{1,3})/i', function ($m) {
+            $mantissa = str_replace(',', '.', $m[1]);
+            $number = (float) ($mantissa . 'e' . $m[2]);
+            $decimals = max(0, -((int) floor(log10(abs($number) ?: 1))) + 14);
+            $plain = rtrim(rtrim(sprintf('%.' . min($decimals, 40) . 'F', $number), '0'), '.');
+            if ($this->getSetting('decimal_separator', 'dot') === 'comma') {
+                $plain = str_replace('.', ',', $plain);
+            }
+            return $plain;
+        }, $query);
+    }
+
+
+    /**
+     * Expand amount suffix
+     * 10M EUR in USD becomes 10000000 EUR in USD, only used
+     * when the rest of the query is a currency conversion
+     *
+     * @param string $query
+     * @return string|false
+     */
+    public function expandAmountSuffix($query)
+    {
+        $multipliers = [
+            'k' => 1e3, 'm' => 1e6, 'mn' => 1e6, 'mm' => 1e6, 'b' => 1e9, 'bn' => 1e9, 't' => 1e12, 'tn' => 1e12,
+            'lakh' => 1e5, 'lakhs' => 1e5, 'lac' => 1e5, 'crore' => 1e7, 'crores' => 1e7, 'cr' => 1e7,
+        ];
+        $words = implode('|', array_keys($multipliers));
+
+        if (!preg_match('/^(\d[\d.,]*) ?(' . $words . ') (.+)$/i', $query, $m)) {
+            return false;
+        }
+
+        $amount = $this->cleanupNumber($m[1]) * $multipliers[strtolower($m[2])];
+        $plain = rtrim(rtrim(sprintf('%.6F', $amount), '0'), '.');
+        if ($this->getSetting('decimal_separator', 'dot') === 'comma') {
+            $plain = str_replace('.', ',', $plain);
+        }
+
+        return $plain . ' ' . $m[3];
     }
 
 
@@ -803,6 +878,7 @@ class CalculateAnything
                 $decimal_point = '.';
                 break;
         }
+        $indian_grouping = $output_format === 'indian';
 
         //if decimals are .00 remove them
         if (fmod($number, 1) === 0.00) {
@@ -856,6 +932,17 @@ class CalculateAnything
         }
 
         $formatted = number_format($number, $decimals, $decimal_point, $thousands_sep);
+
+        // Indian numbering groups by two after the first thousand: 12,34,567
+        if ($indian_grouping) {
+            $parts = explode('.', number_format($number, $decimals, '.', ''));
+            $sign = str_starts_with($parts[0], '-') ? '-' : '';
+            $int = ltrim($parts[0], '-');
+            if (strlen($int) > 3) {
+                $int = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', substr($int, 0, -3)) . ',' . substr($int, -3);
+            }
+            $formatted = $sign . $int . (isset($parts[1]) ? '.' . $parts[1] : '');
+        }
 
         // When no decimals were requested show only the significant
         // ones, 3.5273962 instead of 3.52739620
