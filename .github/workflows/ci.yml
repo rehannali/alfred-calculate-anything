@@ -73,3 +73,15 @@ jobs:
         with:
           name: Calculate.Anything.alfredworkflow
           path: dist/Calculate.Anything.alfredworkflow
+
+  # After a passing push to master, release when the version in info.plist
+  # is not released yet, otherwise the release workflow skips quietly
+  release:
+    name: Release
+    needs: [test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      skip_if_released: true
