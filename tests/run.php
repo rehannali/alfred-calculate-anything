@@ -118,6 +118,14 @@ foreach ($cases as $i => $case) {
         $errors[] = 'PHP error: ' . substr(trim($stderr), 0, 300);
     }
 
+    // Warnings and deprecations from the workflow code, not from vendor/,
+    // so new PHP versions are caught before they break anything
+    foreach (preg_split('/\R/', $stderr) as $line) {
+        if (preg_match('/(Deprecated|Warning|Notice):.* in (.+) on line \d+/', $line, $m) && !str_contains($m[2], '/vendor/')) {
+            $errors[] = 'PHP ' . trim(str_replace($root . '/', '', $line));
+        }
+    }
+
     if (empty($errors)) {
         $passed++;
         echo "ok   {$label}\n";
