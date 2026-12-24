@@ -20,7 +20,7 @@ composer install --no-dev --no-interaction --no-progress --prefer-dist --optimiz
 
 # Files only needed for development
 rm -rf .github bin tests assets/gifts .gitignore README.md README-ALFRED4.md \
-    phpcs.xml phpmd.xml workflow.ini composer.lock
+    phpcs.xml phpmd.xml composer.lock
 find . -name .DS_Store -delete
 
 mkdir -p "$OUT"
