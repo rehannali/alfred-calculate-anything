@@ -3636,6 +3636,27 @@ If you need help please do not hesitate to open an issue filling all the questio
 			<key>config</key>
 			<dict>
 				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>PEPE, WIF</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Comma separated cryptocurrency symbols that are not in the top 5000 listing, they are fetched from CoinMarketCap and take precedence over coins with the same symbol</string>
+			<key>label</key>
+			<string>Custom cryptocurrencies</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>custom_cryptocurrencies</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
 				<string>-1</string>
 				<key>placeholder</key>
 				<string>-1</string>

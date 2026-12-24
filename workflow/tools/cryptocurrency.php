@@ -64,7 +64,11 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
         }
 
         $custom = $this->getSetting('custom_cryptocurrencies', '');
+        if (is_string($custom)) {
+            $custom = preg_split('/[\s,|]+/', $custom, -1, PREG_SPLIT_NO_EMPTY);
+        }
         if (!empty($custom) && is_array($custom)) {
+            $custom = array_unique(array_map('strtoupper', array_map('trim', $custom)));
             foreach ($custom as $symbol) {
                 if (!isset($symbols[$symbol])) {
                     self::$custom_rates[$symbol] = $symbol;
@@ -560,6 +564,7 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
                 // has not expired otherwise continue
                 // to fetch the new rates
                 if ($time < $cache_seconds) {
+                    $rates = $this->addMissingCustomRates($rates, $rates_file);
                     self::$rates = $rates;
                     return $rates;
                 }
@@ -608,6 +613,7 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
                 foreach ($this->getSpecificRates(self::$custom_rates) as $rate) {
                     $ratesData['data'][$rate['symbol']] = $this->formatRate($rate);
                 }
+                $ratesData['custom_fetched'] = array_keys(self::$custom_rates);
             }
 
             file_put_contents($rates_file, json_encode($ratesData));
@@ -621,6 +627,40 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
         }
 
         return [];
+    }
+
+
+    /**
+     * Add missing custom rates
+     * custom cryptocurrencies configured after the cache
+     * was created are fetched without refreshing the whole listing
+     *
+     * @param array $rates cached rates
+     * @param string $rates_file
+     *
+     * @return array
+     */
+    private function addMissingCustomRates(array $rates, string $rates_file): array
+    {
+        if (empty(self::$custom_rates) || !isset($rates['data']) || !is_array($rates['data'])) {
+            return $rates;
+        }
+
+        $fetched = isset($rates['custom_fetched']) && is_array($rates['custom_fetched']) ? $rates['custom_fetched'] : [];
+        $missing = array_diff_key(self::$custom_rates, array_flip($fetched));
+        if (empty($missing)) {
+            return $rates;
+        }
+
+        foreach ($this->getSpecificRates($missing) as $rate) {
+            $rates['data'][$rate['symbol']] = $this->formatRate($rate);
+        }
+
+        // Remember the attempt so unknown symbols are not requested on every keystroke
+        $rates['custom_fetched'] = array_values(array_unique(array_merge($fetched, array_keys($missing))));
+        file_put_contents($rates_file, json_encode($rates));
+
+        return $rates;
     }
 
 
