@@ -301,7 +301,7 @@ class Time extends CalculateAnything implements CalculatorInterface
     private function timezoneConversion($query)
     {
         $query = trim(preg_replace('/\s+/', ' ', mb_strtolower($query, 'UTF-8')));
-        $stop = '(?:to|in|a|en|till|i)';
+        $stop = '(?:to|in|a|en|till|i|naar)';
         $source = null;
         $target = null;
 

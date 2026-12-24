@@ -194,4 +194,14 @@ return [
     ['action' => 'time', 'query' => 'utc', 'env' => ['timezone' => 'Asia/Karachi', 'date_format' => 'T'], 'expect' => ['UTC']],
     ['action' => 'time', 'query' => '1 january 2026 15:00 pst a cet', 'env' => ['language' => 'es_ES', 'date_format' => 'G:i T'], 'expect' => ['0:00 CET']],
     ['action' => 'time', 'query' => 'ahora en tokyo', 'env' => ['language' => 'es_ES', 'date_format' => 'T'], 'expect' => ['JST']],
+
+    // Dutch
+    ['query' => '100 euro naar dollar', 'env' => ['language' => 'nl_NL'], 'expect' => ['110 USD']],
+    ['query' => '2 kopjes naar ml', 'env' => ['language' => 'nl_NL'], 'expect' => ['473.176473 ml']],
+    ['query' => '255 naar hex', 'env' => ['language' => 'nl_NL'], 'expect' => ['0xff']],
+    ['query' => '100 usd naar jpy', 'env' => ['language' => 'nl_NL'], 'expect' => ['Wisselkoers niet beschikbaar voor JPY']],
+    ['action' => 'vat', 'query' => '100', 'env' => ['language' => 'nl_NL', 'vat_value' => '21'], 'expect' => ['BTW van 100 = 21']],
+    ['action' => 'time', 'query' => '+3 dagen', 'env' => ['language' => 'nl_NL'], 'match' => [1 => '/^3 dagen$/']],
+    ['action' => 'time', 'query' => 'nu in tokyo', 'env' => ['language' => 'nl_NL', 'date_format' => 'T'], 'expect' => ['JST']],
+    ['action' => 'color', 'query' => '#336699 naar rgb', 'env' => ['language' => 'nl_NL'], 'expect' => ['rgb(51, 102, 153)']],
 ];

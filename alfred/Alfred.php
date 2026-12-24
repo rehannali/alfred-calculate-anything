@@ -599,11 +599,22 @@ function loadTranslationsFile($lang)
 {
     //$path = getenv('PWD') ? getenv('PWD') : getcwd();
     $file = workflowDir('/lang/' . $lang . '.php');
-    if (file_exists($file)) {
-        $data = include $file;
-        return $data;
+    if (!file_exists($file)) {
+        return false;
     }
-    return false;
+
+    $data = include $file;
+
+    // Strings missing in a translation fall back to english
+    $english = workflowDir('/lang/en_EN.php');
+    if ($lang !== 'en_EN' && is_array($data) && file_exists($english)) {
+        $base = include $english;
+        if (is_array($base)) {
+            $data = array_replace_recursive($base, $data);
+        }
+    }
+
+    return $data;
 }
 
 /**
