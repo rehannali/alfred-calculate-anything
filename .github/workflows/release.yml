@@ -1,0 +1,90 @@
+name: Release
+
+# Releases are only made from master with this workflow: Actions > Release >
+# Run workflow, and type the version from info.plist to confirm it.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, must match the version in info.plist
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ inputs.version }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Only release from master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Releases can only be made from master, this run is on ${GITHUB_REF}"
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: curl, mbstring, iconv, intl
+          tools: composer
+          coverage: none
+
+      - name: Check version, tag and changelog
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION=$(python3 -c "import plistlib; print(plistlib.load(open('info.plist', 'rb'))['version'])")
+          if [ "$INPUT_VERSION" != "$VERSION" ]; then
+            echo "::error::Requested $INPUT_VERSION but info.plist is $VERSION, bump the version on master first"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "::error::Tag $VERSION already exists"
+            exit 1
+          fi
+          python3 - "$VERSION" > release-notes.md <<'PY'
+          import re, sys
+          version = sys.argv[1]
+          text = open('CHANGELOG.md', encoding='utf-8').read()
+          match = re.search(r'^### v' + re.escape(version) + r'\s*$(.*?)(?=^### v|\Z)', text, re.S | re.M)
+          if not match or not match.group(1).strip():
+              sys.exit('CHANGELOG.md has no entry for v' + version)
+          print(match.group(1).strip())
+          print()
+          print('**Install:** download `Calculate.Anything.alfredworkflow` below and open it, or update from Alfred when the workflow offers it. '
+                'Works with Alfred 5 and 6 and requires PHP 8.1 or later with the `curl`, `mbstring`, `iconv` and `intl` extensions.')
+          PY
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Lint and test
+        run: |
+          find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+          php tests/run.php
+
+      - name: Build Calculate.Anything.alfredworkflow
+        run: bin/build.sh dist
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" dist/Calculate.Anything.alfredworkflow \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes-file release-notes.md \
+            --latest
