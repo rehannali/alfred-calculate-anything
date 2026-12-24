@@ -27,7 +27,7 @@ class Time extends CalculateAnything implements CalculatorInterface
 
         $this->lang = $this->getTranslation('time');
         $this->keywords = $this->getKeywords('time');
-        $this->timezone = $this->getSetting('time_zone', 'America/Los_Angeles');
+        $this->timezone = $this->resolveTimezone($this->getSetting('time_zone', ''));
         $this->display_formats = $this->getSetting('time_format', ['F jS, Y, g:i:s a']);
         $this->display_language = $this->getSetting('language', 'en_EN');
     }
@@ -280,6 +280,43 @@ class Time extends CalculateAnything implements CalculatorInterface
         return preg_replace_callback('/[\p{L}]+/u', function ($m) use ($reverse) {
             return isset($reverse[$m[0]]) ? $reverse[$m[0]] : $m[0];
         }, $query);
+    }
+
+
+    /**
+     * Resolve timezone
+     * use the configured timezone, otherwise the one
+     * set in macOS instead of a hardcoded zone
+     *
+     * @param string $configured
+     * @return string
+     */
+    private function resolveTimezone($configured)
+    {
+        $candidates = [$configured];
+
+        // macOS: /etc/localtime -> /var/db/timezone/zoneinfo/Asia/Karachi
+        $link = @readlink('/etc/localtime');
+        if ($link && preg_match('/zoneinfo\/(.+)$/', $link, $m)) {
+            $candidates[] = $m[1];
+        }
+
+        $candidates[] = getenv('TZ');
+        $candidates[] = ini_get('date.timezone');
+
+        foreach ($candidates as $zone) {
+            if (empty($zone) || $zone === 'none') {
+                continue;
+            }
+            try {
+                new DateTimeZone($zone);
+                return $zone;
+            } catch (\Throwable $th) {
+                continue;
+            }
+        }
+
+        return 'UTC';
     }
 
 
