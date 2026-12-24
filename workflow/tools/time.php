@@ -116,11 +116,14 @@ class Time extends CalculateAnything implements CalculatorInterface
         }
 
         if ($this->query !== 'now') {
-            $now = Date::now();
-            if ($now > $instance) {
-                $count = $instance->ago();
+            // Compare at second precision, "now" is read slightly after the
+            // query date so "+15 days" would show 14 days, 23:59:59
+            $now = Date::now()->startOfSecond();
+            $target = $instance->copy()->startOfSecond();
+            if ($now > $target) {
+                $count = $target->ago();
             } else {
-                $count = $instance->timespan($now);
+                $count = $target->timespan($now);
             }
 
             $items[] = [
@@ -183,17 +186,8 @@ class Time extends CalculateAnything implements CalculatorInterface
             $title = $check . ' ' . $get_tr;
             $subtitle = sprintf($strings['until_subtitle'], $get_tr, $utime);
 
-            $title = str_replace(
-                array_keys($strings),
-                array_values($strings),
-                $title
-            );
-
-            $subtitle = str_replace(
-                array_keys($strings),
-                array_values($strings),
-                $subtitle
-            );
+            $title = $this->translateWords($title);
+            $subtitle = $this->translateWords($subtitle);
 
             if ($check) {
                 return [
@@ -255,7 +249,6 @@ class Time extends CalculateAnything implements CalculatorInterface
      */
     public function translateDate($query)
     {
-        $query = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $query);
         $strs = $this->lang;
 
         if ($query == 'time') {
@@ -266,22 +259,69 @@ class Time extends CalculateAnything implements CalculatorInterface
             return $query;
         }
 
-        $query = mb_strtolower($query, 'UTF-8');
+        $query = $this->removeAccents(mb_strtolower($query, 'UTF-8'));
         $keys = $this->keywords;
         foreach ($keys as $k => $value) {
             if (is_array($value)) {
                 continue;
             }
-            $query = str_replace($k, $value, $query);
+            $query = str_replace($this->removeAccents($k), $value, $query);
         }
 
-        $query = str_replace(
-            array_values($strs),
-            array_keys($strs),
-            $query
-        );
+        // Translated words back to english, whole words only so
+        // "dagar" is not turned into "dayar" by the shorter "dag"
+        $reverse = [];
+        foreach ($strs as $key => $value) {
+            if (is_string($value) && !str_contains($value, ' ') && !str_contains($value, '%')) {
+                $reverse[$this->removeAccents(mb_strtolower($value, 'UTF-8'))] = $key;
+            }
+        }
 
-        return $query;
+        return preg_replace_callback('/[\p{L}]+/u', function ($m) use ($reverse) {
+            return isset($reverse[$m[0]]) ? $reverse[$m[0]] : $m[0];
+        }, $query);
+    }
+
+
+    /**
+     * Remove accents
+     * días becomes dias so keywords and
+     * date parsing work with or without accents
+     *
+     * @param string $text
+     * @return string
+     */
+    private function removeAccents($text)
+    {
+        if (class_exists('Normalizer')) {
+            $normalized = \Normalizer::normalize($text, \Normalizer::FORM_D);
+            if ($normalized !== false) {
+                return preg_replace('/\p{Mn}/u', '', $normalized);
+            }
+        }
+
+        $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text);
+        return $ascii !== false ? str_replace(["'", '`', '^', '~', '"'], '', $ascii) : $text;
+    }
+
+
+    /**
+     * Translate words
+     * translate whole unit and month words
+     * for example days to días
+     *
+     * @param string $text
+     * @return string
+     */
+    private function translateWords($text)
+    {
+        $strings = $this->lang;
+        return preg_replace_callback('/\b[a-z]+\b/i', function ($m) use ($strings) {
+            $word = strtolower($m[0]);
+            return (isset($strings[$word]) && is_string($strings[$word]) && !str_contains($strings[$word], ' '))
+                ? $strings[$word]
+                : $m[0];
+        }, $text);
     }
 
 
@@ -296,11 +336,23 @@ class Time extends CalculateAnything implements CalculatorInterface
     private function getDate($time = 'now')
     {
         $d = false;
+
+        // PHP reads "25 December, 2021" as 25 December at 20:21 of
+        // the current year, drop the comma so the year is kept
+        if (is_string($time)) {
+            $time = preg_replace('/\b(\d{1,2}\s+[a-z]+),\s*(\d{4})\b/i', '$1 $2', $time);
+
+            // 31/12/2021 can only be day first, use dashes so PHP reads it as d-m-Y
+            $time = preg_replace_callback('/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/', function ($m) {
+                return ((int)$m[1] > 12 && (int)$m[2] <= 12) ? "{$m[1]}-{$m[2]}-{$m[3]}" : $m[0];
+            }, $time);
+        }
+
         try {
             $d = new Date($time, new DateTimeZone($this->timezone));
         } catch (\Throwable $th) {
-            print_r('Error parsing date: ');
-            print_r($th->getMessage());
+            // Printing here would corrupt the JSON returned to Alfred
+            $d = false;
         }
         return $d;
     }
@@ -317,8 +369,12 @@ class Time extends CalculateAnything implements CalculatorInterface
      */
     public function timesDifference($time1, $time2, $format = 'hours')
     {
-        $time1 = new Date($time1, new DateTimeZone($this->timezone));
-        $time2 = new Date($time2, new DateTimeZone($this->timezone));
+        $time1 = $this->getDate($time1);
+        $time2 = $this->getDate($time2);
+
+        if (!$time1 || !$time2) {
+            return false;
+        }
 
         if ($format == 'days') {
             $diff_hours = $time1->diffInHours($time2);
@@ -374,6 +430,12 @@ class Time extends CalculateAnything implements CalculatorInterface
     private function dateIsUntill($time)
     {
         $keys = $this->timeKeywordsRegex('until');
+
+        // "until 31 december" without a unit defaults to days
+        if (preg_match('/^' . $keys . ' (.+)/i', $time, $matches)) {
+            $time = 'days ' . $time;
+        }
+
         preg_match('/\w+ ' . $keys . ' .*/i', $time, $matches);
 
         if (!$matches || empty($matches)) {
@@ -386,13 +448,13 @@ class Time extends CalculateAnything implements CalculatorInterface
 
         $k = (isset($time[0]) && !empty($time[0]) ? $time[0] : false);
         $date = (isset($time[1]) && !empty($time[1]) ? $time[1] : false);
-        $valid_k = ['days', 'day', 'hours', 'hour', 'minutes', 'minutes', 'seconds', 'second'];
+        $valid_k = ['days', 'day', 'hours', 'hour', 'minutes', 'minute', 'seconds', 'second'];
 
         if (!in_array($k, $valid_k) || !$date) {
             return false;
         }
 
-        return ['get' => $k, 'time' => $date];
+        return ['get' => rtrim($k, 's') . 's', 'time' => $date];
     }
 
 
@@ -465,19 +527,31 @@ class Time extends CalculateAnything implements CalculatorInterface
     private function timeKeywords($check = '')
     {
         $data = [
-            'until' => [
-                'hasta'
-            ],
-            'between' => [
-                'entre'
-            ],
-            'start of' => [
-                'inicio de'
-            ],
-            'end of' => [
-                'fin de'
-            ],
+            'until' => ['hasta'],
+            'between' => ['entre'],
+            'start of' => ['inicio de'],
+            'end of' => ['fin de'],
         ];
+
+        // Add the words from the language keywords file, both
+        // 'until' => ['hasta'] and 'tills' => ['until'] are supported
+        foreach ((array) $this->keywords as $key => $value) {
+            if (!is_array($value) || $key === 'stop_words') {
+                continue;
+            }
+            if (isset($data[$key])) {
+                $data[$key] = array_merge($data[$key], $value);
+            } elseif (isset($value[0]) && isset($data[$value[0]])) {
+                $data[$value[0]][] = $key;
+            }
+        }
+
+        foreach ($data as $key => $words) {
+            $words = array_map(function ($word) {
+                return preg_quote($this->removeAccents(mb_strtolower($word, 'UTF-8')), '/');
+            }, $words);
+            $data[$key] = array_values(array_unique(array_diff($words, [$key])));
+        }
 
         if (isset($data[$check])) {
             return $data[$check];
