@@ -326,7 +326,7 @@
 		</array>
 	</dict>
 	<key>createdby</key>
-	<string>Biati Digital</string>
+	<string>Rehan Ali (originally by biati digital)</string>
 	<key>description</key>
 	<string>Calculate Anything</string>
 	<key>disabled</key>
@@ -1560,14 +1560,14 @@ Given its less frequently used, time conversions require the use of the keyword 
 
 ## Documentation
 
-You can find the documentation on Github https://github.com/biati-digital/alfred-calculate-anything
+You can find the documentation on Github https://github.com/rehannali/alfred-calculate-anything
 
 ## Support
 
-If you need help please do not hesitate to open an issue filling all the questions in the bug report template https://github.com/biati-digital/alfred-calculate-anything
+If you need help please do not hesitate to open an issue filling all the questions in the bug report template https://github.com/rehannali/alfred-calculate-anything/issues
 
 
-**Made with love by https://www.biati.digital**</string>
+Originally created by biati digital (https://www.biati.digital), https://github.com/biati-digital/alfred-calculate-anything. This fork is maintained at https://github.com/rehannali/alfred-calculate-anything.</string>
 	<key>uidata</key>
 	<dict>
 		<key>00D9A9DF-F127-4AD2-A690-9839954F0748</key>
@@ -3893,6 +3893,6 @@ If you need help please do not hesitate to open an issue filling all the questio
 	<key>version</key>
 	<string>4.2.0</string>
 	<key>webaddress</key>
-	<string>https://github.com/biati-digital/alfred-calculate-anything</string>
+	<string>https://github.com/rehannali/alfred-calculate-anything</string>
 </dict>
 </plist>
