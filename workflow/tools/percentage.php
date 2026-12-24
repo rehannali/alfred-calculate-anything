@@ -59,7 +59,10 @@ class Percentage extends CalculateAnything implements CalculatorInterface
             return false;
         }
 
-        $matches = array_filter($matches);
+        // keep "0", array_filter() would drop it: 0 + 10%
+        $matches = array_filter($matches, function ($value) {
+            return $value !== '' && $value !== null;
+        });
         if (count($matches) < 4) {
             return false;
         }

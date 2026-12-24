@@ -204,4 +204,10 @@ return [
     ['action' => 'time', 'query' => '+3 dagen', 'env' => ['language' => 'nl_NL'], 'match' => [1 => '/^3 dagen$/']],
     ['action' => 'time', 'query' => 'nu in tokyo', 'env' => ['language' => 'nl_NL', 'date_format' => 'T'], 'expect' => ['JST']],
     ['action' => 'color', 'query' => '#336699 naar rgb', 'env' => ['language' => 'nl_NL'], 'expect' => ['rgb(51, 102, 153)']],
+
+    // Number formatting edge cases
+    ['query' => '0 + 10%', 'expect' => ['0']],
+    ['query' => '999999999999999 km to m', 'expect' => ['999,999,999,999,999,000 m']],
+    ['query' => '3e25 m to km', 'expect' => ['30,000,000,000,000,000,000,000 km']],
+    ['query' => '1.005 + 0%', 'expect' => ['1.005']],
 ];

@@ -901,7 +901,8 @@ class CalculateAnything
         $total_decimals_in_number = strlen($decimals_in_number);
         $max_decimals = 8;
 
-        if (str_starts_with($decimals_in_number, '0')) {
+        // only for values below 1, 1.005 with 2 decimals is 1.00
+        if (abs((float) $number) < 1 && str_starts_with($decimals_in_number, '0')) {
             preg_match('/^(0+)([1-9]\d*)/', $decimals_in_number, $matches);
             if (!empty($matches) && !empty($matches[1]) && !empty($matches[2])) {
                 $leading_zeros = strlen($matches[1]);
@@ -922,7 +923,9 @@ class CalculateAnything
 
         $negation = ($number < 0) ? (-1) : 1;
         $coefficient = 10 ** $decimals;
-        $number = $negation * floor((string)(abs($number) * $coefficient)) / $coefficient;
+        // (string) keeps only 14 significant digits, use 15 so values like
+        // 999999999999999 are not rounded up while 0.29 * 100 stays 29
+        $number = $negation * floor((float) sprintf('%.15g', abs($number) * $coefficient)) / $coefficient;
 
         if ($number > 1 && $decimals > $total_decimals_in_number) {
             $decimals = $total_decimals_in_number;
@@ -932,6 +935,16 @@ class CalculateAnything
         }
 
         $formatted = number_format($number, $decimals, $decimal_point, $thousands_sep);
+
+        // Floats only hold about 15 significant digits, 3e25 would be
+        // shown as 30,000,000,000,000,000,570,425,344
+        if (abs($number) >= 1e15) {
+            $digits = sprintf('%.14e', abs($number));
+            [$mantissa, $exponent] = explode('e', $digits);
+            $integer = rtrim(str_replace('.', '', $mantissa), '0');
+            $integer = str_pad($integer, (int) $exponent + 1, '0');
+            $formatted = ($number < 0 ? '-' : '') . strrev(implode($thousands_sep, str_split(strrev($integer), 3)));
+        }
 
         // Indian numbering groups by two after the first thousand: 12,34,567
         if ($indian_grouping) {
