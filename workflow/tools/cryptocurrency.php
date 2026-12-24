@@ -641,17 +641,7 @@ class Cryptocurrency extends CalculateAnything implements CalculatorInterface
         $url = "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?CMC_PRO_API_KEY={$apikey}";
         $url .= '&symbol=' . implode(',', array_keys($rates));
 
-        $curl = curl_init();
-        curl_setopt($curl, CURLOPT_URL, $url);
-        curl_setopt($curl, CURLOPT_CUSTOMREQUEST, 'GET');
-        curl_setopt($curl, CURLOPT_HTTPHEADER, ['Accepts: application/json']);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
-
-        $rates = curl_exec($curl);
-
-        curl_close($curl);
-
-        $rates = json_decode($rates, true);
+        $rates = $this->doRequest($url, ['Accepts: application/json']);
 
         if (is_array($rates) && !empty($rates['data'])) {
             foreach ($rates['data'] as $crypto) {

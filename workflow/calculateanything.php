@@ -668,6 +668,11 @@ class CalculateAnything
      */
     public function doRequest($to, $headers = [], $method = 'GET')
     {
+        if (!function_exists('curl_init')) {
+            $message = $this->getText('curl_missing');
+            return ['error' => !empty($message) ? $message : 'The PHP curl extension is not installed'];
+        }
+
         $curl = curl_init();
         curl_setopt($curl, CURLOPT_URL, $to);
         curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
@@ -686,8 +691,6 @@ class CalculateAnything
             $req = ['error' => $error_msg];
             return $req;
         }
-
-        curl_close($curl);
 
         if (empty($req)) {
             // print_r('CURL EMPTY RESPONSE: request to ' . $to . ' returned empty ');
