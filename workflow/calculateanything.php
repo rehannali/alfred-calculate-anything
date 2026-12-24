@@ -747,6 +747,7 @@ class CalculateAnything
         if (gettype($decimals) === 'string') {
             $decimals = floatval($decimals);
         }
+        $requested_decimals = $decimals;
 
         // Check if number is then parse as float value of that
         preg_match('/([-+]?[0-9]*\.?[0-9]+)([eE][-+]?[0-9]+)/s', $number, $matches);
@@ -822,6 +823,14 @@ class CalculateAnything
             $decimals = $max_decimals;
         }
 
-        return number_format($number, $decimals, $decimal_point, $thousands_sep);
+        $formatted = number_format($number, $decimals, $decimal_point, $thousands_sep);
+
+        // When no decimals were requested show only the significant
+        // ones, 3.5273962 instead of 3.52739620
+        if ($requested_decimals == -1 && $decimals > 0) {
+            $formatted = rtrim(rtrim($formatted, '0'), $decimal_point);
+        }
+
+        return $formatted;
     }
 }
