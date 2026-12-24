@@ -1,6 +1,8 @@
 # Calculate Anything
 
-Calculate Anything is a workflow for Alfred 5, that uses **natural language** and is able to calculate multiple things like currency, cryptocurrency, time, vat, px, em, rem, percentage, and more.
+> This is a maintained fork of [Calculate Anything](https://github.com/biati-digital/alfred-calculate-anything), created by [biati digital](https://www.biati.digital). All credit for the original workflow goes to them. This fork fixes the open issues of the original, adds new converters, runs on current PHP versions, and is released from [this repository](https://github.com/rehannali/alfred-calculate-anything/releases). Please report problems with this version [here](https://github.com/rehannali/alfred-calculate-anything/issues) rather than in the original repository.
+
+Calculate Anything is a workflow for Alfred 5 and 6, that uses **natural language** and is able to calculate multiple things like currency, cryptocurrency, time, vat, px, em, rem, percentage, and more.
 
 <p align="center">
 <img src="https://i.ibb.co/LZnQcCL/calculate-anything-gh.jpg">
@@ -717,4 +719,4 @@ GitHub Actions lints the code and runs the suite, which also fails on PHP warnin
 
 ## Changelog
 
-The Changelog is available [here](https://github.com/biati-digital/alfred-calculate-anything/blob/master/CHANGELOG.md).
+The Changelog is available [here](CHANGELOG.md).
