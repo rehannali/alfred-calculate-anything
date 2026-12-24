@@ -47,7 +47,7 @@ $passed = 0;
 $failed = [];
 
 foreach ($cases as $i => $case) {
-    $case += ['action' => '', 'env' => [], 'php' => [], 'expect' => [], 'match' => [], 'cmd' => [], 'none' => false];
+    $case += ['action' => '', 'env' => [], 'php' => [], 'expect' => [], 'match' => [], 'cmd' => [], 'none' => false, 'count' => null];
     $name = trim(($case['action'] ? $case['action'] . ' ' : '') . $case['query']);
     $label = $name . (empty($case['env']) ? '' : ' [' . http_build_query($case['env'], '', ', ') . ']');
 
@@ -91,6 +91,9 @@ foreach ($cases as $i => $case) {
             return (string) $item['title'];
         }, $items);
 
+        if ($case['count'] !== null && count($items) !== $case['count']) {
+            $errors[] = "expected {$case['count']} items, got " . count($items) . ': ' . implode(' | ', $titles);
+        }
         if ($case['none'] && !empty($items)) {
             $errors[] = 'expected no result, got: ' . implode(' | ', $titles);
         }

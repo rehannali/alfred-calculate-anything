@@ -944,10 +944,15 @@ class CalculateAnything
             $integer = rtrim(str_replace('.', '', $mantissa), '0');
             $integer = str_pad($integer, (int) $exponent + 1, '0');
             $formatted = ($number < 0 ? '-' : '') . strrev(implode($thousands_sep, str_split(strrev($integer), 3)));
+            if ($indian_grouping) {
+                $grouped = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', substr($integer, 0, -3)) . ',' . substr($integer, -3);
+                $formatted = ($number < 0 ? '-' : '') . $grouped;
+            }
         }
 
         // Indian numbering groups by two after the first thousand: 12,34,567
-        if ($indian_grouping) {
+        // (numbers from 1e15 are grouped above without float noise)
+        if ($indian_grouping && abs($number) < 1e15) {
             $parts = explode('.', number_format($number, $decimals, '.', ''));
             $sign = str_starts_with($parts[0], '-') ? '-' : '';
             $int = ltrim($parts[0], '-');

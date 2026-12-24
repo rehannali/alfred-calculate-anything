@@ -32,6 +32,7 @@ return [
 
     // Cryptocurrency
     ['query' => '1 btc to usd', 'expect' => ['90,000 USD']],
+    ['query' => '1 btc to pkr', 'expect' => ['25,363,636.36 PKR'], 'count' => 1],
     ['query' => '1 btc', 'env' => ['base_currencies' => 'USD,EUR'], 'expect' => ['90,000 USD', '81,818.18 EUR']],
     ['query' => '1 eth to btc', 'expect' => ['0.03 BTC']],
     ['query' => '1 btc to btc', 'expect' => ['1 BTC']],
@@ -153,6 +154,12 @@ return [
     ['query' => '15 lakh a millones', 'env' => ['language' => 'es_ES'], 'expect' => ['1.5 millones']],
     ['query' => '12345678.9 km to m', 'env' => ['number_output_format' => 'indian'], 'expect' => ['12,34,56,78,900 m'], 'cmd' => ['12345678900']],
     ['query' => '1234567 + 10%', 'env' => ['number_output_format' => 'indian'], 'expect' => ['13,58,023.7']],
+    ['query' => '1000 usd to pkr', 'env' => ['number_output_format' => 'indian'], 'expect' => ['2,81,818.18 PKR'], 'cmd' => ['281818.18']],
+    ['query' => '100 usd to pkr', 'env' => ['number_output_format' => 'indian'], 'expect' => ['28,181.81 PKR']],
+    ['query' => '1 btc', 'env' => ['number_output_format' => 'indian', 'base_currencies' => 'PKR'], 'expect' => ['2,53,63,636.36 PKR']],
+    ['action' => 'vat', 'query' => '1234567', 'env' => ['number_output_format' => 'indian'], 'expect' => ['VAT of 12,34,567 = 1,97,530.72']],
+    ['query' => '50 gb to kb', 'env' => ['number_output_format' => 'indian'], 'expect' => ['5,00,00,000 kB']],
+    ['query' => '999999999999999 km to m', 'env' => ['number_output_format' => 'indian'], 'expect' => ['9,99,99,99,99,99,99,99,000 m']],
 
     // Amount suffixes and scientific notation
     ['query' => '10M EUR in USD', 'expect' => ['11,000,000 USD']],
