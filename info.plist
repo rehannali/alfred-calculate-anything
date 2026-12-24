@@ -61,6 +61,18 @@
 				<key>vitoclose</key>
 				<false/>
 			</dict>
+			<dict>
+				<key>destinationuid</key>
+				<string>8320DCAE-DF4F-4883-83BC-C9C02FBA98A4</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>sourceoutputuid</key>
+				<string>AAB99E5B-0D35-4DCC-985E-A32492083332</string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
 		</array>
 		<key>0A003B52-98B8-4E6C-927C-1A463F47C612</key>
 		<array>
@@ -171,6 +183,19 @@
 			<dict>
 				<key>destinationuid</key>
 				<string>03F82D1C-9ACF-4789-91FD-9CCF291DEFFE</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>8320DCAE-DF4F-4883-83BC-C9C02FBA98A4</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>BEA1F80D-6781-4CB6-AA39-92C8A5D8BD82</string>
 				<key>modifiers</key>
 				<integer>0</integer>
 				<key>modifiersubtext</key>
@@ -1081,6 +1106,20 @@ include_once "./process.php";</string>
 						<key>uid</key>
 						<string>1E64DA99-DFCC-402C-9A49-EE8584E96A66</string>
 					</dict>
+					<dict>
+						<key>inputstring</key>
+						<string>{var:action}</string>
+						<key>matchcasesensitive</key>
+						<false/>
+						<key>matchmode</key>
+						<integer>0</integer>
+						<key>matchstring</key>
+						<string>update</string>
+						<key>outputlabel</key>
+						<string>Update</string>
+						<key>uid</key>
+						<string>AAB99E5B-0D35-4DCC-985E-A32492083332</string>
+					</dict>
 				</array>
 				<key>elselabel</key>
 				<string>Update</string>
@@ -1410,6 +1449,29 @@ include_once "./process.php";</string>
 			<key>version</key>
 			<integer>3</integer>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>include_once "./workflow/lib/update.php";</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>1</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>8320DCAE-DF4F-4883-83BC-C9C02FBA98A4</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
 	</array>
 	<key>readme</key>
 	<string>**Calculate Anything** is a workflow for Alfred, that uses natural language and is able to calculate multiple things like currency, cryptocurrency, time, distance, data storage, units, vat, px, em, rem, percentage, color and more.
@@ -1667,6 +1729,13 @@ Originally created by biati digital (https://www.biati.digital), https://github.
 			<real>80</real>
 			<key>ypos</key>
 			<real>975</real>
+		</dict>
+		<key>8320DCAE-DF4F-4883-83BC-C9C02FBA98A4</key>
+		<dict>
+			<key>xpos</key>
+			<real>610</real>
+			<key>ypos</key>
+			<real>1510</real>
 		</dict>
 		<key>9059D0AE-7BF8-414C-8594-0F680FC38945</key>
 		<dict>
@@ -3886,6 +3955,25 @@ Originally created by biati digital (https://www.biati.digital), https://github.
 			<string>checkbox</string>
 			<key>variable</key>
 			<string>datastorage_force_binary</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<true/>
+				<key>required</key>
+				<false/>
+				<key>text</key>
+				<string>Check for updates</string>
+			</dict>
+			<key>description</key>
+			<string>Check once a day for a new release and offer it below the results</string>
+			<key>label</key>
+			<string>Updates</string>
+			<key>type</key>
+			<string>checkbox</string>
+			<key>variable</key>
+			<string>check_updates</string>
 		</dict>
 	</array>
 	<key>variablesdontexport</key>

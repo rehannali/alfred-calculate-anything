@@ -26,6 +26,7 @@ ini_set('display_errors', 'stderr');
 require_once __DIR__ . '/autoload.php';
 require_once __DIR__ . '/alfred/Alfred.php';
 require_once __DIR__ . '/workflow/calculateanything.php';
+require_once __DIR__ . '/workflow/updater.php';
 
 use function Alfred\cleanQuery;
 
@@ -63,6 +64,22 @@ if (!empty($processed['rerun'])) {
 if (isset($processed['variables'])) {
     $alfred['variables'] = $processed['variables'];
     unset($processed['variables']);
+}
+
+// Offer an available update below the results
+if (!empty($processed) && is_array($processed)) {
+    $update = Workflow\Updater::available();
+    if ($update) {
+        $strings = \Alfred\getTranslation('general');
+        $processed[] = [
+            'title' => $strings['update_available'] . ': ' . $update['version'],
+            'subtitle' => $strings['update_available_subtitle'],
+            'arg' => $update['url'],
+            'valid' => true,
+            'icon' => ['path' => 'icon.png'],
+            'variables' => ['action' => 'update'],
+        ];
+    }
 }
 
 if ($processed) {

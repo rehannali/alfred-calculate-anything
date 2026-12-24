@@ -29,6 +29,7 @@ $base_env = [
     'HOME' => getenv('HOME') ?: sys_get_temp_dir(),
     'PWD' => $root,
     'alfred_version' => '5.5',
+    'alfred_workflow_version' => '4.2.0',
     'alfred_workflow_bundleid' => 'com.alfred.calculateanything.tests',
     'alfred_workflow_name' => 'Calculate Anything',
     'language' => 'en_EN',
@@ -47,7 +48,7 @@ $passed = 0;
 $failed = [];
 
 foreach ($cases as $i => $case) {
-    $case += ['action' => '', 'env' => [], 'php' => [], 'expect' => [], 'match' => [], 'cmd' => [], 'none' => false, 'count' => null];
+    $case += ['action' => '', 'env' => [], 'php' => [], 'expect' => [], 'match' => [], 'cmd' => [], 'none' => false, 'count' => null, 'update' => '0.0.0'];
     $name = trim(($case['action'] ? $case['action'] . ' ' : '') . $case['query']);
     $label = $name . (empty($case['env']) ? '' : ' [' . http_build_query($case['env'], '', ', ') . ']');
 
@@ -63,6 +64,13 @@ foreach ($cases as $i => $case) {
         copy(__DIR__ . '/fixtures/coinmarketcap.json', $data . '/cache/coinmarketcap/rates.json');
     }
     unset($case['env']['fixtures']);
+
+    // A fresh update check, so no test starts a background request
+    file_put_contents($data . '/update.json', json_encode([
+        'checked_at' => time(),
+        'latest' => $case['update'],
+        'url' => 'https://github.com/rehannali/alfred-calculate-anything/releases/download/' . $case['update'] . '/Calculate.Anything.alfredworkflow',
+    ]));
 
     $env = array_merge($base_env, ['alfred_workflow_data' => $data], $case['env']);
     $code = '$query = getenv("CA_TEST_QUERY");'
