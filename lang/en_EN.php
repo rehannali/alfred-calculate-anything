@@ -106,6 +106,7 @@ return [
 
         'difference_subtitle' => 'Time difference between %s and %s',
         'until_subtitle' => '%s until %s',
+        'since_subtitle' => '%s since %s',
         'zone_subtitle' => '%s (%s)',
         'zone_from_subtitle' => '%s, from %s',
         'notvalid_subtitle' => 'Enter a valid date',

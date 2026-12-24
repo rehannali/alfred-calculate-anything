@@ -106,6 +106,7 @@ return [
 
         'difference_subtitle' => 'Tijdsverschil tussen %s en %s',
         'until_subtitle' => '%s tot %s',
+        'since_subtitle' => '%s sinds %s',
         'notvalid_subtitle' => 'Voer een geldige datum in',
         'format_subtitle' => 'Formaat %s',
         'cmd' => 'Actie om dit nummer naar het klembord te kopiëren',

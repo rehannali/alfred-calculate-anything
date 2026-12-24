@@ -100,6 +100,10 @@ class Time extends CalculateAnything implements CalculatorInterface
             return $items;
         }
 
+        if (isset($processed['items'])) {
+            return $processed['items'];
+        }
+
         $instance = (isset($processed['instance']) ? $processed['instance'] : false);
 
         if (!$instance) {
@@ -196,23 +200,37 @@ class Time extends CalculateAnything implements CalculatorInterface
         // Handle Until
         if ($until = $this->dateIsUntill($query)) {
             $utime = $until['time'];
-            $get_tr = $until['get'];
-            $check = $this->timesDifference('now', $utime, $until['get']);
-            $title = $check . ' ' . $get_tr;
-            $subtitle = sprintf($strings['until_subtitle'], $get_tr, $utime);
+            $unit = $until['get'];
+            $now = $this->getDate('now');
+            $target = $this->getDate($utime);
+            if (!$now || !$target) {
+                return false;
+            }
 
-            $title = $this->translateWords($title);
-            $subtitle = $this->translateWords($subtitle);
+            $count = $this->timesDifference('now', $utime, $unit);
+            $past = $target < $now;
+            $label = $count == 1 ? rtrim($unit, 's') : $unit;
+            $subtitle = sprintf($strings[$past ? 'since_subtitle' : 'until_subtitle'], $unit, $utime);
 
-            if ($check) {
-                return [
-                    'title' => $title,
-                    'val' => $check,
-                    'subtitle' => $subtitle,
+            $items = [[
+                'title' => $this->translateWords($this->formatNumber($count, 0) . ' ' . $label),
+                'subtitle' => $this->translateWords($subtitle),
+                'arg' => $count,
+            ]];
+
+            // the full breakdown: 5 days, 22 hours, 44 minutes, 7 seconds
+            $from = $now->copy()->startOfSecond();
+            $to = $target->copy()->startOfSecond();
+            if ($from != $to) {
+                $span = $past ? $from->timespan($to) : $to->timespan($from);
+                $items[] = [
+                    'title' => $span,
+                    'subtitle' => $this->translateWords($subtitle),
+                    'arg' => $span,
                 ];
             }
 
-            return false;
+            return ['items' => $items];
         }
 
         // Handle End of
@@ -611,22 +629,22 @@ class Time extends CalculateAnything implements CalculatorInterface
             return false;
         }
 
-        if ($format == 'days') {
-            $diff_hours = (int) abs($time1->diffInHours($time2));
-            if ($diff_hours < 24) {
-                return $diff_hours;
-            }
-
-            return round($diff_hours / 24);
+        // days and weeks count calendar days: on 24 December there is
+        // 1 day until 25 December, whatever the time
+        if ($format == 'days' || $format == 'weeks') {
+            $days = (int) abs($time1->copy()->startOfDay()->diffInDays($time2->copy()->startOfDay()));
+            return $format == 'weeks' ? intdiv($days, 7) : $days;
         }
+
+        $seconds = abs($time2->getTimestamp() - $time1->getTimestamp());
         if ($format == 'hours') {
-            return (int) abs($time1->diffInHours($time2));
+            return intdiv($seconds, 3600);
         }
         if ($format == 'minutes') {
-            return (int) abs($time1->diffInMinutes($time2));
+            return intdiv($seconds, 60);
         }
         if ($format == 'seconds') {
-            return (int) abs($time1->diffInSeconds($time2));
+            return $seconds;
         }
         if ($format == 'milliseconds') {
             return (int) abs($time1->diffInMilliseconds($time2));
@@ -634,6 +652,8 @@ class Time extends CalculateAnything implements CalculatorInterface
         if ($format == 'microseconds') {
             return (int) abs($time1->diffInMicroseconds($time2));
         }
+
+        return false;
     }
 
 
@@ -727,15 +747,22 @@ class Time extends CalculateAnything implements CalculatorInterface
         $time = explode('|', $time);
         $time = array_filter($time);
 
-        $k = (isset($time[0]) && !empty($time[0]) ? $time[0] : false);
+        $k = (isset($time[0]) && !empty($time[0]) ? strtolower(trim($time[0])) : false);
         $date = (isset($time[1]) && !empty($time[1]) ? $time[1] : false);
-        $valid_k = ['days', 'day', 'hours', 'hour', 'minutes', 'minute', 'seconds', 'second'];
+        $units = [
+            'w' => 'weeks', 'wk' => 'weeks', 'wks' => 'weeks', 'week' => 'weeks', 'weeks' => 'weeks',
+            'd' => 'days', 'day' => 'days', 'days' => 'days',
+            'h' => 'hours', 'hr' => 'hours', 'hrs' => 'hours', 'hour' => 'hours', 'hours' => 'hours',
+            'm' => 'minutes', 'min' => 'minutes', 'mins' => 'minutes', 'minute' => 'minutes', 'minutes' => 'minutes',
+            's' => 'seconds', 'sec' => 'seconds', 'secs' => 'seconds', 'second' => 'seconds', 'seconds' => 'seconds',
+            'seg' => 'seconds', 'segs' => 'seconds',
+        ];
 
-        if (!in_array($k, $valid_k) || !$date) {
+        if (!isset($units[$k]) || !$date) {
             return false;
         }
 
-        return ['get' => rtrim($k, 's') . 's', 'time' => $date];
+        return ['get' => $units[$k], 'time' => $date];
     }
 
 
