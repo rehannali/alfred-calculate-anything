@@ -302,7 +302,7 @@ ukfloz  | Fluid ounce (UK)
 cup     | Cup (US)
 ukcup   | Cup (UK)
 mcup    | Cup (metric)
-tbsp    | Tablespoon
+tbsp    | Tablespoon (also `tbs`, `tbl`; `tb` is terabyte)
 tsp     | Teaspoon
 gill    | Gill (UK)
 usgill  | Gill (US)

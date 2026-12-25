@@ -65,6 +65,10 @@ return [
     ['query' => '1 cup to oz', 'expect' => ['8 floz']],
     ['query' => '2 cups to tablespoons', 'expect' => ['32 tbsp']],
     ['query' => '1 tbsp to tsp', 'expect' => ['3 tsp']],
+    ['query' => '3 tbs to tsp', 'expect' => ['9 tsp']],
+    ['query' => '2 tbl to ml', 'expect' => ['29.57352956 ml']],
+    ['query' => '6 tsps to tbsps', 'expect' => ['2 tbsp']],
+    ['query' => '2 tb to gb', 'expect' => ['2,000 GB']],
     ['query' => '2 tazas a ml', 'env' => ['language' => 'es_ES'], 'expect' => ['473.176473 ml']],
     ['query' => '1 hektar till kvm', 'env' => ['language' => 'sv_SE'], 'expect' => ['10,000 m2']],
 
