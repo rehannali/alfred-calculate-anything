@@ -1,5 +1,23 @@
 # Changelog
 
+### v4.3.0
+
+New:
+
+- Scientific functions: `sin 30`, `cos(60)`, `sqrt 16 + 2`, `log 1000`, `2^10`, `5!`, `2pi`, with sin, cos, tan and their inverse and hyperbolic forms, log, ln, exp, roots, rounding, min, max and the constants pi, tau and e. Trigonometry uses degrees by default, change it with Angle unit in the configuration or add `deg`, `°` or `rad` to a query
+- Updates from Alfred: the workflow checks for a new release once a day in the background and offers it below your results, press Return to install it. Turn it off with Check for updates in the configuration
+- `until` accepts short units (`time min until 31 december`, `time hrs until friday`, `time s until 5pm`) and shows the full breakdown as a second result (6 days, 6 hours, 43 minutes, 8 seconds). Past dates say "since"
+- Tablespoons also accept `tbs`, `tbl` and `tbsps`, teaspoons accept `tsps`. `tb` stays terabyte
+
+Fixed:
+
+- `until` with a single-letter unit (`h`, `m`, `s`, `d`) gave a wrong date, and `min`, `sec` or `hrs` were not understood
+- `days until` counts calendar days, so a date less than a day away no longer shows its hours as days or an error
+
+Changed:
+
+- This fork is maintained at github.com/rehannali/alfred-calculate-anything, with credit to the original project by biati digital
+
 ### v4.2.0
 
 New:
