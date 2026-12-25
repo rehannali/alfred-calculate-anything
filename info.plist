@@ -5283,7 +5283,7 @@ Originally created by biati digital (https://www.biati.digital), https://github.
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>4.2.0</string>
+	<string>4.3.0</string>
 	<key>webaddress</key>
 	<string>https://github.com/rehannali/alfred-calculate-anything</string>
 </dict>
